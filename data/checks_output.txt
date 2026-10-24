@@ -1,0 +1,30 @@
+Horizon Capital III (fictif)  |  taille 380 M€  |  valorisation au 2026-09-30
+
+Participation                 Investi   Valeur  Distrib   MOIC     TRI   Pont (M€, à 100 %) : orga | add-ons | multiple | dette | distrib - réinj
+Bativia Services                 40.6    146.1      0.0   3.60   28.8%     65.2 |   27.2 |   21.9 |   24.3 |   0.0 -  6.7
+Céramiques Lumen                 35.8     69.1      5.6   2.09   16.1%     24.9 |    0.0 |    6.0 |   16.6 |   8.0 -  0.0
+Clarem Ingénierie                31.6      0.0     92.7   2.94   31.3%     36.1 |    0.0 |   22.0 |   16.4 |   0.0 -  0.0
+Transalp Logistique              27.3     63.3      0.0   2.32   20.8%     21.9 |    6.4 |    0.0 |   15.7 |   0.0 -  1.7
+Nordis Pharma Distribution       40.4     77.8      0.0   1.92   18.0%     29.1 |    0.0 |    0.0 |   20.7 |   0.0 -  0.0
+Velo Packaging                   38.5     27.4      0.0   0.71   -8.9%    -22.3 |    0.0 |   -9.6 |   17.6 |   0.0 -  0.0
+Oxalis Formation                 53.8     81.4      0.0   1.51   13.1%     30.0 |    0.0 |  -12.1 |   16.6 |   0.0 -  0.0
+Shiftly                          49.2     80.9      0.0   1.64   20.2%     64.6 |    0.0 |  -12.9 |    1.1 |   0.0 -  0.0
+Aurore Santé Domicile            17.0     27.0      0.0   1.59   22.3%      8.8 |    0.0 |    0.0 |    5.1 |   0.0 -  0.0
+
+Fonds : investi 334.2 M€ | valeur résiduelle 573.0 M€ | distribué 98.3 M€ | MOIC brut 2.01x | TRI brut 19.8 % | DPI 0.29x
+
+Initiatives IA
+ I02 Transalp Logis Optimisation IA des tournées               L5 measured      cible 900.0 | validé 650.0 | run+tokens 47.0 k€/an | adoption 128/140
+ I03 Transalp Logis Automatisation facturation et relances     L4 pilot_running cible  80.0 | validé     0 | run+tokens 18.0 k€/an | adoption 7/8
+ I05 Céramiques Lum Contrôle qualité par vision avant décor    L4 measured      cible 1030.0 | validé     0 | run+tokens 60.0 k€/an | adoption 22/25
+ I08 Bativia Servic Détection travaux induits et devis 24 h    L3 pilot_running cible 2150.0 | validé     0 | run+tokens 48.0 k€/an | adoption 95/400
+ I09 Bativia Servic Contrôle IA des factures fournisseurs (CGV L5 measured      cible 500.0 | validé 420.0 | run+tokens 12.0 k€/an | adoption 6/6
+ I12 Shiftly        Module de planification prédictive (upsell L4 pilot_running cible 1800.0 | validé     0 | run+tokens 200.0 k€/an | adoption 410/600
+ I14 Nordis Pharma  Prévision de la demande et réassort        L2 baseline      cible 300.0 | validé     0 | run+tokens 25.0 k€/an | adoption 4/12
+ I15 Nordis Pharma  Copilote de rédaction commerciale          L2 no_baseline   cible   0.0 | validé     0 | run+tokens 72.0 k€/an | adoption 74/90
+ I17 Oxalis Formati Assistant d'admissions 24/7                L1 no_baseline   cible   0.0 | validé     0 | run+tokens 25.0 k€/an | adoption 0/20
+ I21 Aurore Santé D Planification IA des intervenants          L3 pilot_running cible 450.0 | validé     0 | run+tokens 39.0 k€/an | adoption 38/60
+
+ Dépense IA récurrente 546.0 k€/an + build cumulé 1260.0 k€
+ EBITDA IA validé L5 1070.0 k€ | en prévision 4930.0 k€ | heures 'gagnées' sans conversion P&L : 27,000 h/an
+ Initiatives IA sans baseline : 2 | décision managériale non signée : 4

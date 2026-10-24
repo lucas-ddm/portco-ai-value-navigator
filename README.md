@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PortCo AI Value Navigator
 
-## Getting Started
+Cockpit de création de valeur du fonds fictif **Horizon Capital III**, centré sur la preuve de l'impact P&L des initiatives IA.
+Les données de démonstration sont dans `data/` (voir `data/DATA_README.md`).
 
-First, run the development server:
+## Démarrer
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # renseigner ANTHROPIC_API_KEY pour l'assistant
+npm run dev                  # http://localhost:3000
+npm test                     # calculs + non-régression vs data/checks_output.txt
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route | Contenu |
+|---|---|
+| `/` | Vue fonds : investi, valeur, distribué, MOIC, TRI, DPI ; synthèse IA ; tableau et MOIC par participation |
+| `/participations/[id]` | Pont de valeur en cascade (organique, add-ons, multiple, dette) avec contrôle de cohérence, EBITDA réel / budget / BP, add-ons, plan de création de valeur |
+| `/registre` | Registre des 24 initiatives, filtrable (participation, stade, IA), entonnoir L0 → L5 |
+| `/ia` | Preuve IA : EBITDA prouvé L5 vs prévision, dépense récurrente, heures « gagnées » isolées comme activité, pilote vs témoin (différence de différences) |
+| `/assistant` | Chat Claude avec outils : le modèle cite les résultats des fonctions de calcul, il ne calcule rien |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+- `lib/db.ts` : lecture seule de la base SQLite (better-sqlite3), aucune logique.
+- `lib/metrics.ts` : **tous les calculs**, en fonctions pures (TRI par dichotomie identique à `checks.py`, MOIC, pont de valeur, totaux IA, entonnoir, pilote vs témoin, réel vs budget).
+- `lib/portfolio.ts` : assemble données et calculs pour les pages et le chat.
+- `lib/chat-tools.ts` : outils du chat (`get_fund_overview`, `get_value_bridge`, `list_initiatives`, `get_ai_overview`, `get_pilot_vs_control`, `get_audit_trail`). Chaque montant est renvoyé en k€ et déjà formaté en M€.
+- `app/api/chat/route.ts` : boucle d'appels d'outils avec le SDK Anthropic (`claude-opus-5-5`, effort `low`, repli serveur en cas de refus activé).
+- `lib/checks-report.ts` + `tests/metrics.test.ts` : régénère la sortie de `data/checks.py` et la compare **au caractère près** à `data/checks_output.txt`.
 
-To learn more about Next.js, take a look at the following resources:
+## Règles appliquées
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- EBITDA prouvé = stade L5 **et** `validated_by` égal au DAF de la participation (`provenEbitda`). Cible et prévision sont toujours affichées comme non prouvées.
+- Les heures gagnées ne sont jamais converties en euros ; elles apparaissent dans des encadrés en pointillés marqués « activité ».
+- Montants stockés en k€, affichés en M€ avec une décimale (`lib/format.ts`). Un montant non nul inférieur à 50 k€ s'affiche « < 0,1 M€ » plutôt que 0,0 M€.
