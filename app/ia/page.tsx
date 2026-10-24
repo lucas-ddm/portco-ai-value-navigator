@@ -81,9 +81,9 @@ export default function AiPage() {
             {hoursOnly.map((r) => (
               <div key={r.initiative.id} className="flex items-start justify-between gap-3 border-b border-border pb-2 last:border-0">
                 <div>
-                  <div className="font-medium">
+                  <Link href={`/initiatives/${r.initiative.id}`} className="font-medium hover:underline">
                     {r.initiative.id} {r.initiative.name}
-                  </div>
+                  </Link>
                   <div className="text-xs text-muted-foreground">
                     {r.portcoName} · {r.initiative.managerial_decision || "Aucune décision managériale"}
                   </div>
@@ -107,7 +107,9 @@ export default function AiPage() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <CardTitle>
-                      <span className="text-subtle">{i.id}</span> {i.name}
+                      <Link href={`/initiatives/${i.id}`} className="hover:underline">
+                        <span className="text-subtle">{i.id}</span> {i.name}
+                      </Link>
                     </CardTitle>
                     <CardDescription className="mt-1">
                       <Link href={`/participations/${i.portco_id}`} className="hover:underline">

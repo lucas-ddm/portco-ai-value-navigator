@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
-import { AlertBadges, StageBadge, StatusBadge } from "@/components/badges";
+import { AlertBadges, EvidenceBadge, StageBadge, StatusBadge } from "@/components/badges";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CATEGORY_LABEL, MECHANISM_LABEL, PNL_LABEL, meur, pct } from "@/lib/format";
 import type { InitiativeRow } from "@/lib/portfolio";
@@ -23,14 +23,14 @@ export function InitiativesTable({ rows, showPortco = true }: { rows: Initiative
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map(({ initiative: i, portcoName, proven, alerts, progress }) => (
+        {rows.map(({ initiative: i, portcoName, proven, alerts, progress, evidence }) => (
           <TableRow key={i.id}>
             <TableCell className="whitespace-normal">
               <div className="flex items-center gap-1.5 font-medium">
                 {i.is_ai ? <Sparkles className="size-3.5 shrink-0 text-primary" aria-label="Initiative IA" /> : null}
-                <span>
+                <Link href={`/initiatives/${i.id}`} className="hover:underline">
                   <span className="text-subtle">{i.id}</span> {i.name}
-                </span>
+                </Link>
               </div>
               <div className="text-xs text-muted-foreground">
                 {CATEGORY_LABEL[i.category] ?? i.category} · {i.owner}
@@ -60,7 +60,10 @@ export function InitiativesTable({ rows, showPortco = true }: { rows: Initiative
             </TableCell>
             <TableCell className="text-right">{progress === null ? "–" : pct(progress, 0)}</TableCell>
             <TableCell className="whitespace-normal">
-              <AlertBadges alerts={alerts} />
+              <div className="flex flex-col gap-1">
+                {evidence.conforming ? null : <EvidenceBadge evidence={evidence} />}
+                <AlertBadges alerts={alerts} />
+              </div>
             </TableCell>
           </TableRow>
         ))}

@@ -95,3 +95,21 @@ export const ALERT_LABEL: Record<string, string> = {
   low_adoption: "Adoption < 50 %",
   off_track: "À risque / en retard",
 };
+
+export const EVIDENCE_LABEL: Record<string, string> = {
+  missing_log: "Validation absente du journal",
+  not_cfo: "Validée par un autre que le DAF",
+  amount_mismatch: "Montant du journal différent",
+  after_exit: "Validée après la cession",
+  log_without_l5: "Validation au journal sans stade L5",
+};
+
+export const ACTION_LABEL: Record<string, string> = {
+  create: "Création",
+  validate_L5: "Validation L5",
+};
+
+export function dateTime(iso: string): string {
+  const [d, t] = iso.split("T");
+  return t ? `${date(d)} ${t.slice(0, 5)}` : date(d);
+}

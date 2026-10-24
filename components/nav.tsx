@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Building2, LayoutDashboard, ListChecks, Sparkles } from "lucide-react";
+import { Bot, Building2, LayoutDashboard, ListChecks, ScrollText, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/participations", label: "Participations", icon: Building2 },
   { href: "/registre", label: "Registre des initiatives", icon: ListChecks },
   { href: "/ia", label: "Preuve IA", icon: Sparkles },
+  { href: "/journal", label: "Journal d'audit", icon: ScrollText },
   { href: "/assistant", label: "Assistant", icon: Bot },
 ];
 
@@ -17,7 +18,8 @@ export function Nav() {
   return (
     <nav className="flex gap-1 overflow-x-auto md:flex-col">
       {LINKS.map(({ href, label, icon: Icon }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        const active =
+          href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/registre" && pathname.startsWith("/initiatives"));
         return (
           <Link
             key={href}

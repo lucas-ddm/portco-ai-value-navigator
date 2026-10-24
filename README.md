@@ -20,6 +20,8 @@ npm test                     # calculs + non-régression vs data/checks_output.t
 | `/participations/[id]` | Pont de valeur en cascade (organique, add-ons, multiple, dette) avec contrôle de cohérence, EBITDA réel / budget / BP, add-ons, plan de création de valeur |
 | `/registre` | Registre des 24 initiatives, filtrable (participation, stade, IA), entonnoir L0 → L5 |
 | `/ia` | Preuve IA : EBITDA prouvé L5 vs prévision, dépense récurrente, heures « gagnées » isolées comme activité, pilote vs témoin (différence de différences) |
+| `/initiatives/[id]` | Fiche initiative : échelle L0 → L5, conversion P&L, dispositif IA, pilote vs témoin, piste d'audit |
+| `/journal` | Journal d'audit complet ; chaque validation L5 est contrôlée (signée par le DAF, même montant, avant cession) |
 | `/assistant` | Chat Claude avec outils : le modèle cite les résultats des fonctions de calcul, il ne calcule rien |
 
 ## Architecture
@@ -34,5 +36,6 @@ npm test                     # calculs + non-régression vs data/checks_output.t
 ## Règles appliquées
 
 - EBITDA prouvé = stade L5 **et** `validated_by` égal au DAF de la participation (`provenEbitda`). Cible et prévision sont toujours affichées comme non prouvées.
+- Piste d'audit (`l5Evidence`) : une validation L5 doit figurer au journal, signée par le DAF, au montant validé, avant une éventuelle cession. Les données de démo contiennent une anomalie : I24 (Clarem) validée le 30/09/2026, après la cession du 28/11/2025. Le contrôle la signale sans modifier les totaux.
 - Les heures gagnées ne sont jamais converties en euros ; elles apparaissent dans des encadrés en pointillés marqués « activité ».
 - Montants stockés en k€, affichés en M€ avec une décimale (`lib/format.ts`). Un montant non nul inférieur à 50 k€ s'affiche « < 0,1 M€ » plutôt que 0,0 M€.

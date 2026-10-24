@@ -11,14 +11,16 @@ import {
   initiativeAlerts,
   isBridgeBalanced,
   kpiProgress,
+  l5Evidence,
   monthlySeries,
   pilotVsControl,
   provenEbitda,
   stageFunnel,
   ytdVsBudget,
   type InitiativeAlert,
+  type L5Evidence,
 } from "./metrics";
-import type { AiInitiative, Initiative, Portco } from "./types";
+import type { AiInitiative, Dataset, Initiative, Portco } from "./types";
 
 export function getFundOverview() {
   const data = loadDataset();
@@ -62,9 +64,16 @@ export type InitiativeRow = {
   progress: number | null;
   recurringCost: number | null;
   adoption: number | null;
+  evidence: L5Evidence;
 };
 
-function toRow(initiative: Initiative, portco: Portco, ai: AiInitiative | null): InitiativeRow {
+/** Date de cession (valorisation de sortie), null si la participation est en portefeuille. */
+function exitDateOf(data: Dataset, portcoId: string): string | null {
+  const v = data.valuations.find((x) => x.portco_id === portcoId);
+  return v?.basis === "exit" ? v.as_of_date : null;
+}
+
+function toRow(data: Dataset, initiative: Initiative, portco: Portco, ai: AiInitiative | null): InitiativeRow {
   return {
     initiative,
     portcoName: portco.name,
@@ -74,6 +83,7 @@ function toRow(initiative: Initiative, portco: Portco, ai: AiInitiative | null):
     progress: kpiProgress(initiative),
     recurringCost: ai ? aiRecurringCost(ai) : null,
     adoption: ai ? adoptionRate(ai) : null,
+    evidence: l5Evidence(initiative, portco, data.auditLog, exitDateOf(data, portco.id)),
   };
 }
 
@@ -86,7 +96,7 @@ export function listInitiatives(filter: { portcoId?: string; aiOnly?: boolean; s
     .map((i) => {
       const portco = data.portcos.find((p) => p.id === i.portco_id)!;
       const ai = data.aiInitiatives.find((a) => a.initiative_id === i.id) ?? null;
-      return toRow(i, portco, ai);
+      return toRow(data, i, portco, ai);
     });
 }
 
@@ -119,7 +129,7 @@ export function getAiOverview() {
     funnel: stageFunnel(rows),
     funnelAll: stageFunnel(data.initiatives.map((i) => ({ initiative: i, portco: portcoOf(i) }))),
     initiatives: rows.map((r) => ({
-      ...toRow(r.initiative, r.portco, r.ai),
+      ...toRow(data, r.initiative, r.portco, r.ai),
       pilot: pilotVsControl(data.initiativeKpis, r.initiative),
     })),
   };
@@ -135,7 +145,52 @@ export function getPilotVsControl(initiativeId: string) {
   return { initiative, ai, result: pilotVsControl(data.initiativeKpis, initiative) };
 }
 
-export function getAuditTrail(entityId?: string) {
+export function listInitiativeIds(): string[] {
+  return loadDataset().initiatives.map((i) => i.id);
+}
+
+export function getInitiativeDetail(initiativeId: string) {
   const data = loadDataset();
-  return data.auditLog.filter((l) => !entityId || l.entity_id === entityId);
+  const initiative = data.initiatives.find((i) => i.id === initiativeId);
+  if (!initiative) return null;
+  const portco = data.portcos.find((p) => p.id === initiative.portco_id)!;
+  const ai = data.aiInitiatives.find((a) => a.initiative_id === initiativeId) ?? null;
+  return {
+    ...toRow(data, initiative, portco, ai),
+    portco,
+    exitDate: exitDateOf(data, portco.id),
+    pilot: pilotVsControl(data.initiativeKpis, initiative),
+    trail: data.auditLog
+      .filter((l) => l.entity === "initiative" && l.entity_id === initiativeId)
+      .sort((a, b) => b.ts.localeCompare(a.ts)),
+  };
+}
+
+export type InitiativeDetail = NonNullable<ReturnType<typeof getInitiativeDetail>>;
+
+/** Journal d'audit complet, le plus récent d'abord, avec le contrôle des validations L5. */
+export function getAuditJournal() {
+  const data = loadDataset();
+  const rows = listInitiatives();
+  const byId = new Map(rows.map((r) => [r.initiative.id, r]));
+  const entries = [...data.auditLog]
+    .sort((a, b) => b.ts.localeCompare(a.ts) || b.id - a.id)
+    .map((entry) => {
+      const row = entry.entity === "initiative" ? byId.get(entry.entity_id) : undefined;
+      return {
+        entry,
+        initiativeName: row?.initiative.name ?? null,
+        portcoId: row?.initiative.portco_id ?? null,
+        portcoName: row?.portcoName ?? null,
+        isAi: row?.initiative.is_ai === 1,
+        evidence: entry.action === "validate_L5" && row ? row.evidence : null,
+      };
+    });
+  const checked = rows.filter((r) => r.evidence.applicable);
+  return {
+    entries,
+    validations: checked.length,
+    conforming: checked.filter((r) => r.evidence.conforming).length,
+    anomalies: checked.filter((r) => !r.evidence.conforming),
+  };
 }

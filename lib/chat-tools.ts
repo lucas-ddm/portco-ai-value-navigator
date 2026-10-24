@@ -2,8 +2,8 @@
 // vient d'un de ces outils, qui appellent lib/metrics.ts via lib/portfolio.ts.
 // Chaque montant est renvoyé en k€ (brut) et déjà formaté en M€ (affichage).
 import type Anthropic from "@anthropic-ai/sdk";
-import { MEASUREMENT_LABEL, STAGE_LABEL, STATUS_LABEL, hours, meur, multiple, pct } from "./format";
-import { getAiOverview, getAuditTrail, getFundOverview, getPilotVsControl, getPortcoDetail, listInitiatives } from "./portfolio";
+import { ACTION_LABEL, EVIDENCE_LABEL, MEASUREMENT_LABEL, STAGE_LABEL, STATUS_LABEL, hours, meur, multiple, pct } from "./format";
+import { getAiOverview, getFundOverview, getInitiativeDetail, getPilotVsControl, getPortcoDetail, listInitiatives } from "./portfolio";
 
 type Tool = Anthropic.Beta.BetaTool;
 
@@ -56,7 +56,7 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "get_audit_trail",
-    description: "Journal d'audit (créations, validations L5 par le DAF) pour une initiative ou une participation.",
+    description: "Journal d'audit d'une initiative (créations, validations L5) et contrôle de la validation L5 : signée par le DAF, au bon montant, avant une éventuelle cession.",
     input_schema: obj({ entity_id: { type: "string", description: "Identifiant d'initiative, ex. I09." } }, ["entity_id"]),
     strict: true,
   },
@@ -203,7 +203,17 @@ export function runTool(name: string, input: Record<string, unknown>): unknown {
     }
     case "get_audit_trail": {
       const id = str(input, "entity_id");
-      return id ? getAuditTrail(id) : { erreur: "entity_id manquant" };
+      const d = id ? getInitiativeDetail(id) : null;
+      if (!d) return { erreur: `Initiative inconnue : ${String(input.entity_id)}` };
+      return {
+        initiative: d.initiative.name,
+        participation: d.portco.name,
+        daf: d.portco.cfo,
+        controle_validation_L5: d.evidence.applicable
+          ? { conforme: d.evidence.conforming, anomalies: d.evidence.issues.map((i) => EVIDENCE_LABEL[i]) }
+          : "non concernée (pas en L5)",
+        journal: d.trail.map((l) => ({ date: l.ts, auteur: l.actor, action: ACTION_LABEL[l.action] ?? l.action, detail: l.detail })),
+      };
     }
     default:
       return { erreur: `Outil inconnu : ${name}` };

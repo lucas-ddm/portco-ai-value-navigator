@@ -5,6 +5,7 @@
 import type {
   AddOn,
   AiInitiative,
+  AuditLog,
   Cashflow,
   Dataset,
   Deal,
@@ -315,6 +316,56 @@ export function pilotVsControl(kpis: InitiativeKpi[], initiative: Initiative): P
   const favourable =
     base === null || target === null || target === base ? null : target < base ? diffInDiff < 0 : diffInDiff > 0;
   return { series, first, last, pilotChange, controlChange, diffInDiff, favourable };
+}
+
+// ------------------------------------------------------- Piste d'audit L5
+
+export type L5EvidenceIssue =
+  | "missing_log" // aucune validation L5 au journal
+  | "not_cfo" // validée par quelqu'un d'autre que le DAF
+  | "amount_mismatch" // montant du journal différent du montant validé
+  | "after_exit" // validation postérieure à la cession
+  | "log_without_l5"; // validation au journal mais initiative pas en L5
+
+export type L5Evidence = {
+  applicable: boolean; // L5 ou validation présente au journal
+  conforming: boolean;
+  issues: L5EvidenceIssue[];
+  entry: AuditLog | null; // dernière validation L5 du journal
+  loggedAmount: number | null; // montant lu dans le journal (k€)
+};
+
+/** Lit le montant en k€ d'une ligne « Impact EBITDA validé : 650 k€ ». */
+export function parseLoggedAmount(detail: string): number | null {
+  const m = detail.match(/(-?\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?)\s*k€/);
+  return m ? Number(m[1].replace(/[\s\u00a0\u202f]/g, "").replace(",", ".")) : null;
+}
+
+/**
+ * Contrôle la piste d'audit d'une validation L5 : une entrée au journal, signée
+ * par le DAF de la participation, au même montant, avant une éventuelle cession.
+ */
+export function l5Evidence(
+  initiative: Initiative,
+  portco: Portco,
+  auditLog: AuditLog[],
+  exitDate: string | null = null,
+): L5Evidence {
+  const entries = auditLog
+    .filter((l) => l.entity === "initiative" && l.entity_id === initiative.id && l.action === "validate_L5")
+    .sort((a, b) => a.ts.localeCompare(b.ts));
+  const entry = entries[entries.length - 1] ?? null;
+  const isL5 = initiative.stage === "L5";
+  if (!isL5 && !entry) return { applicable: false, conforming: true, issues: [], entry: null, loggedAmount: null };
+
+  const issues: L5EvidenceIssue[] = [];
+  const loggedAmount = entry ? parseLoggedAmount(entry.detail) : null;
+  if (!isL5) issues.push("log_without_l5");
+  if (isL5 && !entry) issues.push("missing_log");
+  if (entry && entry.actor !== portco.cfo) issues.push("not_cfo");
+  if (entry && isL5 && loggedAmount !== (initiative.ebitda_validated_keur ?? null)) issues.push("amount_mismatch");
+  if (entry && exitDate && entry.ts.slice(0, 10) > exitDate) issues.push("after_exit");
+  return { applicable: true, conforming: issues.length === 0, issues, entry, loggedAmount };
 }
 
 /** Avancement du KPI de la baseline vers la cible (0 = baseline, 1 = cible atteinte). */

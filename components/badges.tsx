@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ALERT_LABEL, STAGE_LABEL, STATUS_LABEL } from "@/lib/format";
-import type { InitiativeAlert } from "@/lib/metrics";
+import { ALERT_LABEL, EVIDENCE_LABEL, STAGE_LABEL, STATUS_LABEL } from "@/lib/format";
+import type { InitiativeAlert, L5Evidence } from "@/lib/metrics";
 
 export function StageBadge({ stage, proven }: { stage: string; proven?: boolean }) {
   if (stage === "L5" && proven)
@@ -50,5 +50,22 @@ export function AlertBadges({ alerts }: { alerts: InitiativeAlert[] }) {
         </Badge>
       ))}
     </div>
+  );
+}
+
+export function EvidenceBadge({ evidence }: { evidence: L5Evidence }) {
+  if (!evidence.applicable) return null;
+  if (evidence.conforming)
+    return (
+      <Badge variant="good">
+        <ShieldCheck className="size-3" aria-hidden />
+        Piste d&apos;audit conforme
+      </Badge>
+    );
+  return (
+    <Badge variant="critical" title={evidence.issues.map((i) => EVIDENCE_LABEL[i]).join(" · ")}>
+      <AlertTriangle className="size-3" aria-hidden />
+      {evidence.issues.map((i) => EVIDENCE_LABEL[i]).join(" · ")}
+    </Badge>
   );
 }
