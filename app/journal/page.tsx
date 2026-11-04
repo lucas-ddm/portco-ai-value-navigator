@@ -58,7 +58,7 @@ export default async function JournalPage() {
                 <TableHead>Date</TableHead>
                 <TableHead>Action</TableHead>
                 <TableHead>Auteur</TableHead>
-                <TableHead>Initiative</TableHead>
+                <TableHead>Objet</TableHead>
                 <TableHead>Détail</TableHead>
                 <TableHead>Contrôle</TableHead>
               </TableRow>
@@ -84,6 +84,10 @@ export default async function JournalPage() {
                           </Link>
                         </div>
                       </>
+                    ) : portcoName ? (
+                      <Link href={`/participations/${portcoId}`} className="font-medium hover:underline">
+                        {portcoName}
+                      </Link>
                     ) : (
                       l.entity_id
                     )}

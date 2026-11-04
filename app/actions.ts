@@ -6,14 +6,18 @@ import { cookies } from "next/headers";
 import { ACTOR_COOKIE, resolveActor } from "@/lib/actors";
 import { loadDataset, resetWorkDb } from "@/lib/db";
 import {
+  canImportReporting,
   changeStage,
   createInitiative,
+  importReporting,
+  prepareReporting,
   revokeL5,
   signDecision,
   updateTracking,
   validateL5,
   type MutationResult,
 } from "@/lib/mutations";
+import type { ReportingPreview } from "@/lib/reporting";
 import type { Initiative, Stage } from "@/lib/types";
 
 export type ActionState = MutationResult | null;
@@ -90,4 +94,28 @@ export async function resetDemoAction(): Promise<ActionState> {
   resetWorkDb();
   refresh();
   return { ok: true, message: "Données de démonstration restaurées." };
+}
+
+export type ImportState =
+  | null
+  | { stage: "preview"; portcoId: string; csv: string; preview: ReportingPreview; allowed: boolean }
+  | { stage: "done"; result: MutationResult }
+  | { stage: "error"; error: string };
+
+export async function previewReportingAction(_: ImportState, formData: FormData): Promise<ImportState> {
+  const portcoId = str(formData, "portcoId");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { stage: "error", error: "Choisissez un fichier CSV." };
+  if (file.size > 2_000_000) return { stage: "error", error: "Fichier trop volumineux (2 Mo maximum)." };
+  const csv = await file.text();
+  const preview = prepareReporting(portcoId, csv);
+  if (!preview) return { stage: "error", error: "Participation inconnue." };
+  const portco = loadDataset().portcos.find((p) => p.id === portcoId)!;
+  return { stage: "preview", portcoId, csv, preview, allowed: canImportReporting(await currentActor(), portco) };
+}
+
+export async function confirmImportAction(_: ImportState, formData: FormData): Promise<ImportState> {
+  const result = importReporting(await currentActor(), str(formData, "portcoId"), String(formData.get("csv") ?? ""));
+  if (result.ok) refresh();
+  return { stage: "done", result };
 }

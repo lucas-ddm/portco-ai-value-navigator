@@ -188,8 +188,8 @@ export function getAuditJournal() {
       return {
         entry,
         initiativeName: row?.initiative.name ?? null,
-        portcoId: row?.initiative.portco_id ?? null,
-        portcoName: row?.portcoName ?? null,
+        portcoId: row?.initiative.portco_id ?? (entry.entity === "portco" ? entry.entity_id : null),
+        portcoName: row?.portcoName ?? data.portcos.find((p) => entry.entity === "portco" && p.id === entry.entity_id)?.name ?? null,
         isAi: row?.initiative.is_ai === 1,
         evidence: entry.action === "validate_L5" && row ? row.evidence : null,
       };

@@ -23,6 +23,7 @@ npm test                     # calculs + non-régression vs data/checks_output.t
 | `/initiatives/[id]` | Fiche initiative : échelle L0 → L5, conversion P&L, dispositif IA, pilote vs témoin, piste d'audit |
 | `/journal` | Journal d'audit complet ; chaque validation L5 est contrôlée (signée par le DAF, même montant, avant cession) |
 | `/synthese` | Synthèse pour le comité, imprimable en PDF ; exports CSV (participations, registre, journal) |
+| `/import` | Import du reporting mensuel d'une participation (CSV) : contrôles qualité, aperçu des changements, intégration journalisée ; modèle pré-rempli téléchargeable |
 | `/assistant` | Chat Claude avec outils : le modèle cite les résultats des fonctions de calcul, il ne calcule rien. Sans clé API, réponses automatiques construites sur les mêmes outils |
 
 ## Saisie

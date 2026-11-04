@@ -1,8 +1,10 @@
 // Écritures dans la base de travail. Chaque modification d'initiative est
 // inscrite au journal d'audit dans la même transaction. Les règles (qui peut
 // faire quoi, à quelles conditions) sont des fonctions pures de lib/metrics.ts.
+import { OPERATIONS_ACTOR } from "./actors";
 import { loadDataset, withWorkDb } from "./db";
 import { exitDateOf, revokeL5Check, stageTransitionCheck, validateL5Check } from "./metrics";
+import { parseReportingCsv, previewReporting, type ReportingPreview } from "./reporting";
 import type { Dataset, Initiative, Stage } from "./types";
 
 export type MutationResult = { ok: true; message: string } | { ok: false; error: string };
@@ -172,4 +174,52 @@ export function createInitiative(actor: string, n: NewInitiative): MutationResul
     log(db, actor, id, "create", "Création au stade L0");
   });
   return { ok: true, message: `Initiative ${id} créée.` };
+}
+
+// ------------------------------------------------------------ Import reporting
+
+/** Mois courant (Paris), AAAA-MM. */
+export function currentPeriod(): string {
+  return nowIso().slice(0, 7);
+}
+
+export function canImportReporting(actor: string, portco: { cfo: string }): boolean {
+  return actor === portco.cfo || actor === OPERATIONS_ACTOR;
+}
+
+export function prepareReporting(portcoId: string, csv: string): ReportingPreview | null {
+  const data = loadDataset();
+  const portco = data.portcos.find((p) => p.id === portcoId);
+  if (!portco) return null;
+  return previewReporting(
+    portcoId,
+    parseReportingCsv(csv),
+    data.financials.filter((f) => f.portco_id === portcoId),
+    { today: currentPeriod(), realized: exitDateOf(data.valuations, portcoId) !== null },
+  );
+}
+
+export function importReporting(actor: string, portcoId: string, csv: string): MutationResult {
+  const data = loadDataset();
+  const portco = data.portcos.find((p) => p.id === portcoId);
+  if (!portco) return fail("Participation inconnue.");
+  if (!canImportReporting(actor, portco))
+    return fail(`Import réservé au DAF de ${portco.name} (${portco.cfo}) ou à l'équipe opérations.`);
+  const preview = prepareReporting(portcoId, csv)!;
+  if (!preview.canImport) return fail("Le fichier contient des erreurs bloquantes : corrigez-les puis recommencez.");
+  withWorkDb((db) => {
+    const upsert = db.prepare(
+      "INSERT INTO financials (portco_id, period, version, metric, value) VALUES (?, ?, ?, ?, ?) " +
+        "ON CONFLICT (portco_id, period, version, metric) DO UPDATE SET value = excluded.value",
+    );
+    for (const r of preview.rows) upsert.run(r.portco_id, r.period, r.version, r.metric, r.value);
+    db.prepare("INSERT INTO audit_log (ts, actor, entity, entity_id, action, detail) VALUES (?, ?, 'portco', ?, 'reporting_import', ?)").run(
+      nowIso(),
+      actor,
+      portcoId,
+      `Reporting ${preview.periods[0]} → ${preview.periods[preview.periods.length - 1]} : ${preview.created} valeurs ajoutées, ${preview.updated.length} modifiées` +
+        (preview.issues.length ? `, ${preview.issues.length} alerte(s) acceptée(s)` : ""),
+    );
+  });
+  return { ok: true, message: `Reporting importé : ${preview.created} valeurs ajoutées, ${preview.updated.length} modifiées.` };
 }

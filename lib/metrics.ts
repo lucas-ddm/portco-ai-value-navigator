@@ -552,3 +552,15 @@ export function revokeL5Check(initiative: Initiative, portco: Portco, actor: str
   if (actor !== portco.cfo) reasons.push(`Seul le DAF de ${portco.name} (${portco.cfo}) peut révoquer.`);
   return { allowed: reasons.length === 0, reasons };
 }
+
+// -------------------------------------------------------- Contrôles reporting
+
+/** Écart à l'identité EBITDA = marge brute − opex (k€). 0 si le reporting est cohérent. */
+export function ebitdaIdentityGap(grossMargin: number, opex: number, ebitda: number): number {
+  return grossMargin - opex - ebitda;
+}
+
+/** Écart relatif réel / budget (0,1 = 10 % au-dessus), null si budget nul. */
+export function varianceVsBudget(actual: number, budget: number): number | null {
+  return budget !== 0 ? (actual - budget) / Math.abs(budget) : null;
+}

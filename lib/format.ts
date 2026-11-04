@@ -111,6 +111,7 @@ export const ACTION_LABEL: Record<string, string> = {
   stage_change: "Changement de stade",
   decision_signed: "Décision signée",
   tracking_update: "Mise à jour du suivi",
+  reporting_import: "Import de reporting",
 };
 
 export function dateTime(iso: string): string {
