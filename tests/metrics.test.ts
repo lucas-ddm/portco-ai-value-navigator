@@ -149,3 +149,11 @@ describe("IA", () => {
     expect(r.favourable).toBe(true);
   });
 });
+
+describe("arbitrage : piste d'audit non conforme", () => {
+  it("I24 (validée après la cession) sort de l'EBITDA prouvé du registre", async () => {
+    const { getAiOverview } = await import("@/lib/portfolio");
+    const l5 = getAiOverview().funnelAll.find((b) => b.stage === "L5")!;
+    expect(l5.proven).toBe(980 + 650 + 1100 + 450 + 420 + 3200 + 620);
+  });
+});

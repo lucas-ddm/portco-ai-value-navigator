@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Building2, LayoutDashboard, ListChecks, ScrollText, Sparkles } from "lucide-react";
+import { Bot, Building2, FileText, LayoutDashboard, ListChecks, ScrollText, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/registre", label: "Registre des initiatives", icon: ListChecks },
   { href: "/ia", label: "Preuve IA", icon: Sparkles },
   { href: "/journal", label: "Journal d'audit", icon: ScrollText },
+  { href: "/synthese", label: "Synthèse comité", icon: FileText },
   { href: "/assistant", label: "Assistant", icon: Bot },
 ];
 

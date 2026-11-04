@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Link from "next/link";
 import { MoicChart } from "@/components/charts/charts";
 import { PageHeader } from "@/components/page-header";
@@ -8,7 +9,8 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { date, meur, multiple, pct } from "@/lib/format";
 import { getAiOverview, getFundOverview } from "@/lib/portfolio";
 
-export default function FundPage() {
+export default async function FundPage() {
+  await connection();
   const { fund, totals, portcos } = getFundOverview();
   const ai = getAiOverview().totals;
   return (

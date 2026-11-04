@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { answerWithoutLlm } from "@/lib/assistant-fallback";
 import { SYSTEM_PROMPT, TOOLS, runTool } from "@/lib/chat-tools";
 
 const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5";
@@ -19,6 +20,11 @@ export async function POST(req: Request) {
   }
   if (!turns.length || turns[turns.length - 1].role !== "user") {
     return Response.json({ error: "Le dernier message doit venir de l'utilisateur." }, { status: 400 });
+  }
+
+  // Sans identifiants Anthropic : réponses gabarits construites sur les mêmes outils.
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
+    return Response.json({ ...answerWithoutLlm(turns[turns.length - 1].content), mode: "sans_llm" });
   }
 
   const client = new Anthropic();

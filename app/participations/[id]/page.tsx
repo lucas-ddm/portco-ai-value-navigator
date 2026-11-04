@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { BridgeChart, FinancialChart } from "@/components/charts/charts";
 import { InitiativesTable } from "@/components/initiatives-table";
@@ -15,6 +16,7 @@ export function generateStaticParams() {
 }
 
 export default async function PortcoPage({ params }: PageProps<"/participations/[id]">) {
+  await connection();
   const { id } = await params;
   const d = getPortcoDetail(id);
   if (!d) notFound();

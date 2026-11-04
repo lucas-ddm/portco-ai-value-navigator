@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Link from "next/link";
 import { Info, ShieldCheck } from "lucide-react";
 import { FunnelChart, PilotChart } from "@/components/charts/charts";
@@ -9,7 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MEASUREMENT_LABEL, MECHANISM_LABEL, date, hours, int, kpiValue, meur, multiple, pct } from "@/lib/format";
 import { getAiOverview } from "@/lib/portfolio";
 
-export default function AiPage() {
+export default async function AiPage() {
+  await connection();
   const { totals: t, funnel, initiatives } = getAiOverview();
   const noBaseline = initiatives.filter((r) => r.alerts.includes("no_baseline"));
   const unsigned = initiatives.filter((r) => r.alerts.includes("decision_unsigned"));

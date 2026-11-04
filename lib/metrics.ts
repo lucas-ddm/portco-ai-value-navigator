@@ -184,16 +184,24 @@ export function fundTotals(perfs: PortcoPerformance[]): FundTotals {
 
 /**
  * EBITDA prouvé : uniquement au stade L5, validé par le DAF de la participation.
+ * Si la piste d'audit est fournie, elle doit être conforme (journal signé par le
+ * DAF, même montant, avant cession) : une validation douteuse ne compte pas.
  * Toute autre valeur (cible, prévision, heures gagnées) n'est pas une preuve.
  */
-export function provenEbitda(initiative: Initiative, portco: Portco): number {
+export function provenEbitda(initiative: Initiative, portco: Portco, evidence?: L5Evidence | null): number {
   if (initiative.stage !== "L5") return 0;
   if (!initiative.validated_by || initiative.validated_by !== portco.cfo) return 0;
+  if (evidence && !evidence.conforming) return 0;
   return initiative.ebitda_validated_keur ?? 0;
 }
 
-export function isProven(initiative: Initiative, portco: Portco): boolean {
-  return provenEbitda(initiative, portco) !== 0;
+export function isProven(initiative: Initiative, portco: Portco, evidence?: L5Evidence | null): boolean {
+  return provenEbitda(initiative, portco, evidence) !== 0;
+}
+
+/** EBITDA validé en L5 mais écarté faute de piste d'audit conforme. */
+export function quarantinedEbitda(initiative: Initiative, portco: Portco, evidence: L5Evidence): number {
+  return provenEbitda(initiative, portco) - provenEbitda(initiative, portco, evidence);
 }
 
 /** Coût récurrent annuel d'une initiative IA : run (hébergement, licences) + tokens. */
@@ -221,12 +229,12 @@ export type AiTotals = {
   provenToRecurringCost: number | null; // EBITDA prouvé / dépense récurrente
 };
 
-export type AiRow = { initiative: Initiative; ai: AiInitiative; portco: Portco };
+export type AiRow = { initiative: Initiative; ai: AiInitiative; portco: Portco; evidence?: L5Evidence };
 
 export function aiTotals(rows: AiRow[]): AiTotals {
   const sum = (f: (r: AiRow) => number) => rows.reduce((s, r) => s + f(r), 0);
   const recurringCost = sum((r) => aiRecurringCost(r.ai));
-  const proven = sum((r) => provenEbitda(r.initiative, r.portco));
+  const proven = sum((r) => provenEbitda(r.initiative, r.portco, r.evidence));
   return {
     count: rows.length,
     recurringCost,
@@ -234,7 +242,7 @@ export function aiTotals(rows: AiRow[]): AiTotals {
     provenEbitda: proven,
     forecastEbitda: sum((r) => r.initiative.ebitda_forecast_keur ?? 0),
     targetEbitda: sum((r) => r.initiative.ebitda_target_keur ?? 0),
-    hoursWithoutPnl: sum((r) => (isProven(r.initiative, r.portco) ? 0 : r.ai.hours_saved_yr)),
+    hoursWithoutPnl: sum((r) => (isProven(r.initiative, r.portco, r.evidence) ? 0 : r.ai.hours_saved_yr)),
     hoursTotal: sum((r) => r.ai.hours_saved_yr),
     noBaseline: rows.filter((r) => r.ai.measurement_status === "no_baseline").length,
     unsignedDecision: rows.filter((r) => !r.initiative.decision_signed).length,
@@ -245,7 +253,7 @@ export function aiTotals(rows: AiRow[]): AiTotals {
 export type StageBucket = { stage: Stage; count: number; target: number; forecast: number; proven: number };
 
 /** Entonnoir L0 → L5 : nombre d'initiatives et EBITDA par stade. */
-export function stageFunnel(rows: { initiative: Initiative; portco: Portco }[]): StageBucket[] {
+export function stageFunnel(rows: { initiative: Initiative; portco: Portco; evidence?: L5Evidence }[]): StageBucket[] {
   return STAGES.map((stage) => {
     const at = rows.filter((r) => r.initiative.stage === stage);
     return {
@@ -253,7 +261,7 @@ export function stageFunnel(rows: { initiative: Initiative; portco: Portco }[]):
       count: at.length,
       target: at.reduce((s, r) => s + (r.initiative.ebitda_target_keur ?? 0), 0),
       forecast: at.reduce((s, r) => s + (r.initiative.ebitda_forecast_keur ?? 0), 0),
-      proven: at.reduce((s, r) => s + provenEbitda(r.initiative, r.portco), 0),
+      proven: at.reduce((s, r) => s + provenEbitda(r.initiative, r.portco, r.evidence), 0),
     };
   });
 }
@@ -266,11 +274,16 @@ export type InitiativeAlert =
   | "off_track";
 
 /** Signaux de vigilance déterministes sur une initiative. */
-export function initiativeAlerts(initiative: Initiative, portco: Portco, ai?: AiInitiative): InitiativeAlert[] {
+export function initiativeAlerts(
+  initiative: Initiative,
+  portco: Portco,
+  ai?: AiInitiative,
+  evidence?: L5Evidence,
+): InitiativeAlert[] {
   const alerts: InitiativeAlert[] = [];
   if (ai?.measurement_status === "no_baseline") alerts.push("no_baseline");
   if (!initiative.decision_signed) alerts.push("decision_unsigned");
-  if (ai && ai.hours_saved_yr > 0 && !isProven(initiative, portco)) alerts.push("hours_without_pnl");
+  if (ai && ai.hours_saved_yr > 0 && !isProven(initiative, portco, evidence)) alerts.push("hours_without_pnl");
   const adoption = ai ? adoptionRate(ai) : null;
   if (adoption !== null && adoption < 0.5) alerts.push("low_adoption");
   if (initiative.status === "off_track" || initiative.status === "at_risk") alerts.push("off_track");
@@ -351,10 +364,15 @@ export function l5Evidence(
   auditLog: AuditLog[],
   exitDate: string | null = null,
 ): L5Evidence {
+  // Dernière décision du journal : une révocation annule la validation précédente.
   const entries = auditLog
-    .filter((l) => l.entity === "initiative" && l.entity_id === initiative.id && l.action === "validate_L5")
-    .sort((a, b) => a.ts.localeCompare(b.ts));
-  const entry = entries[entries.length - 1] ?? null;
+    .filter(
+      (l) =>
+        l.entity === "initiative" && l.entity_id === initiative.id && (l.action === "validate_L5" || l.action === "revoke_L5"),
+    )
+    .sort((a, b) => a.ts.localeCompare(b.ts) || a.id - b.id);
+  const last = entries[entries.length - 1] ?? null;
+  const entry = last?.action === "validate_L5" ? last : null;
   const isL5 = initiative.stage === "L5";
   if (!isL5 && !entry) return { applicable: false, conforming: true, issues: [], entry: null, loggedAmount: null };
 
@@ -456,7 +474,81 @@ export function buildAiRows(data: Dataset): AiRow[] {
       const initiative = data.initiatives.find((i) => i.id === ai.initiative_id);
       const portco = initiative && data.portcos.find((p) => p.id === initiative.portco_id);
       if (!initiative || !portco) throw new Error(`Initiative IA orpheline ${ai.initiative_id}`);
-      return { initiative, ai, portco };
+      const evidence = l5Evidence(initiative, portco, data.auditLog, exitDateOf(data.valuations, portco.id));
+      return { initiative, ai, portco, evidence };
     })
     .sort((a, b) => a.initiative.id.localeCompare(b.initiative.id));
+}
+
+/** Date de cession (valorisation de sortie), null si la participation est en portefeuille. */
+export function exitDateOf(valuations: Valuation[], portcoId: string): string | null {
+  const v = valuations.find((x) => x.portco_id === portcoId);
+  return v?.basis === "exit" ? v.as_of_date : null;
+}
+
+// ------------------------------------------------ Règles de passage de stade
+
+export type TransitionCheck = { allowed: boolean; reasons: string[] };
+
+/** Conditions pour atteindre chaque stade (hors L5, réservé à la validation DAF). */
+export const STAGE_REQUIREMENT: Record<Stage, string> = {
+  L0: "Idée enregistrée",
+  L1: "KPI et ligne P&L définis",
+  L2: "Baseline du KPI mesurée",
+  L3: "Cible EBITDA chiffrée",
+  L4: "Valeur actuelle du KPI et prévision EBITDA renseignées",
+  L5: "Validation par le DAF de la participation",
+};
+
+/**
+ * Passage d'un stade à l'autre (L0 → L4, un cran à la fois, ou retour d'un cran).
+ * L5 ne s'atteint que par validateL5Check ; on ne quitte L5 que par révocation.
+ */
+export function stageTransitionCheck(initiative: Initiative, target: Stage, exitDate: string | null): TransitionCheck {
+  const reasons: string[] = [];
+  const from = STAGES.indexOf(initiative.stage);
+  const to = STAGES.indexOf(target);
+  if (exitDate) reasons.push("Participation cédée : le registre est figé.");
+  if (target === "L5") reasons.push("Le stade L5 s'obtient uniquement par la validation du DAF.");
+  if (initiative.stage === "L5") reasons.push("Initiative validée : seul le DAF peut révoquer la validation.");
+  if (Math.abs(to - from) !== 1) reasons.push("On avance ou recule d'un seul stade à la fois.");
+  if (to > from) {
+    if (to >= 1 && (!initiative.kpi_name || !initiative.pnl_line)) reasons.push("Définir le KPI et la ligne P&L.");
+    if (to >= 2 && initiative.kpi_baseline === null) reasons.push("Mesurer la baseline du KPI.");
+    if (to >= 3 && !(initiative.ebitda_target_keur ?? 0) && !(initiative.cash_impact_keur ?? 0))
+      reasons.push("Chiffrer la cible EBITDA (ou l'impact cash).");
+    if (to >= 4 && (initiative.kpi_current === null || initiative.ebitda_forecast_keur === null))
+      reasons.push("Renseigner la valeur actuelle du KPI et la prévision EBITDA.");
+  }
+  return { allowed: reasons.length === 0, reasons };
+}
+
+/**
+ * Validation L5 : par le DAF de la participation uniquement, depuis L4, décision
+ * managériale signée, montant positif, mesure contre témoin pour une initiative IA,
+ * et pas après la cession.
+ */
+export function validateL5Check(
+  initiative: Initiative,
+  portco: Portco,
+  actor: string,
+  amountKeur: number,
+  ai: AiInitiative | null,
+  exitDate: string | null,
+): TransitionCheck {
+  const reasons: string[] = [];
+  if (actor !== portco.cfo) reasons.push(`Seul le DAF de ${portco.name} (${portco.cfo}) peut valider.`);
+  if (initiative.stage !== "L4") reasons.push("L'initiative doit être au stade L4 (mesurée).");
+  if (!initiative.decision_signed) reasons.push("La décision managériale doit être signée.");
+  if (!Number.isFinite(amountKeur) || amountKeur <= 0) reasons.push("Le montant validé doit être positif.");
+  if (ai && ai.measurement_status !== "measured") reasons.push("Initiative IA : l'impact doit être mesuré contre un témoin.");
+  if (exitDate) reasons.push("Participation cédée : plus de validation possible.");
+  return { allowed: reasons.length === 0, reasons };
+}
+
+export function revokeL5Check(initiative: Initiative, portco: Portco, actor: string): TransitionCheck {
+  const reasons: string[] = [];
+  if (initiative.stage !== "L5") reasons.push("L'initiative n'est pas validée.");
+  if (actor !== portco.cfo) reasons.push(`Seul le DAF de ${portco.name} (${portco.cfo}) peut révoquer.`);
+  return { allowed: reasons.length === 0, reasons };
 }

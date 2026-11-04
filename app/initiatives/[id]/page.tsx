@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Circle, ShieldCheck, Sparkles } from "lucide-react";
@@ -22,7 +23,9 @@ import {
   meur,
   pct,
 } from "@/lib/format";
-import { STAGES } from "@/lib/metrics";
+import { InitiativeActions } from "@/components/forms/initiative-actions";
+import { STAGES, STAGE_REQUIREMENT, revokeL5Check, stageTransitionCheck, validateL5Check } from "@/lib/metrics";
+import { getCurrentActor } from "@/lib/session";
 import { getInitiativeDetail, listInitiativeIds } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 
@@ -31,11 +34,15 @@ export function generateStaticParams() {
 }
 
 export default async function InitiativePage({ params }: PageProps<"/initiatives/[id]">) {
+  await connection();
   const { id } = await params;
   const d = getInitiativeDetail(id);
   if (!d) notFound();
   const { initiative: i, portco, ai, evidence, pilot: p } = d;
   const stageIndex = STAGES.indexOf(i.stage);
+  const actor = await getCurrentActor();
+  const nextStage = stageIndex < 4 ? STAGES[stageIndex + 1] : null;
+  const prevStage = stageIndex > 0 && stageIndex < 5 ? STAGES[stageIndex - 1] : null;
 
   return (
     <>
@@ -74,8 +81,35 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
         </CardContent>
       </Card>
 
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Faire avancer l&apos;initiative</CardTitle>
+          <CardDescription>
+            Vous agissez en tant que <strong>{actor.name}</strong>. Chaque action est inscrite au journal d&apos;audit.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <InitiativeActions
+            initiative={i}
+            cfo={portco.cfo}
+            actorName={actor.name}
+            frozen={d.exitDate !== null}
+            version={d.trail.length}
+            next={nextStage ? { stage: nextStage, requirement: STAGE_REQUIREMENT[nextStage], check: stageTransitionCheck(i, nextStage, d.exitDate) } : null}
+            prev={prevStage ? { stage: prevStage, check: stageTransitionCheck(i, prevStage, d.exitDate) } : null}
+            validate={validateL5Check(i, portco, actor.name, 1, ai, d.exitDate)}
+            revoke={revokeL5Check(i, portco, actor.name)}
+          />
+        </CardContent>
+      </Card>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat tone={d.proven ? "proven" : undefined} label="EBITDA prouvé (L5, validé DAF)" value={d.proven ? meur(d.proven) : "–"} />
+        <Stat
+          tone={d.proven ? "proven" : undefined}
+          label="EBITDA prouvé (L5, validé DAF)"
+          value={d.proven ? meur(d.proven) : "–"}
+          hint={d.quarantined ? `${meur(d.quarantined)} validés mais écartés : piste d'audit non conforme` : undefined}
+        />
         <Stat label="EBITDA en prévision (non prouvé)" value={meur(i.ebitda_forecast_keur)} />
         <Stat label="EBITDA cible" value={meur(i.ebitda_target_keur)} />
         <Stat label="Impact cash" value={meur(i.cash_impact_keur)} />

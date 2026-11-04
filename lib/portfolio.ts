@@ -10,8 +10,10 @@ import {
   fundTotals,
   initiativeAlerts,
   isBridgeBalanced,
+  exitDateOf as exitDateOfValuations,
   kpiProgress,
   l5Evidence,
+  quarantinedEbitda,
   monthlySeries,
   pilotVsControl,
   provenEbitda,
@@ -59,7 +61,8 @@ export type InitiativeRow = {
   initiative: Initiative;
   portcoName: string;
   ai: AiInitiative | null;
-  proven: number;
+  proven: number; // EBITDA prouvé (L5, validé DAF, piste d'audit conforme)
+  quarantined: number; // validé L5 mais écarté faute de piste d'audit conforme
   alerts: InitiativeAlert[];
   progress: number | null;
   recurringCost: number | null;
@@ -67,23 +70,23 @@ export type InitiativeRow = {
   evidence: L5Evidence;
 };
 
-/** Date de cession (valorisation de sortie), null si la participation est en portefeuille. */
 function exitDateOf(data: Dataset, portcoId: string): string | null {
-  const v = data.valuations.find((x) => x.portco_id === portcoId);
-  return v?.basis === "exit" ? v.as_of_date : null;
+  return exitDateOfValuations(data.valuations, portcoId);
 }
 
 function toRow(data: Dataset, initiative: Initiative, portco: Portco, ai: AiInitiative | null): InitiativeRow {
+  const evidence = l5Evidence(initiative, portco, data.auditLog, exitDateOf(data, portco.id));
   return {
     initiative,
     portcoName: portco.name,
     ai,
-    proven: provenEbitda(initiative, portco),
-    alerts: initiativeAlerts(initiative, portco, ai ?? undefined),
+    proven: provenEbitda(initiative, portco, evidence),
+    quarantined: quarantinedEbitda(initiative, portco, evidence),
+    alerts: initiativeAlerts(initiative, portco, ai ?? undefined, evidence),
     progress: kpiProgress(initiative),
     recurringCost: ai ? aiRecurringCost(ai) : null,
     adoption: ai ? adoptionRate(ai) : null,
-    evidence: l5Evidence(initiative, portco, data.auditLog, exitDateOf(data, portco.id)),
+    evidence,
   };
 }
 
@@ -127,7 +130,12 @@ export function getAiOverview() {
   return {
     totals: aiTotals(rows),
     funnel: stageFunnel(rows),
-    funnelAll: stageFunnel(data.initiatives.map((i) => ({ initiative: i, portco: portcoOf(i) }))),
+    funnelAll: stageFunnel(
+      data.initiatives.map((i) => {
+        const portco = portcoOf(i);
+        return { initiative: i, portco, evidence: l5Evidence(i, portco, data.auditLog, exitDateOf(data, portco.id)) };
+      }),
+    ),
     initiatives: rows.map((r) => ({
       ...toRow(data, r.initiative, r.portco, r.ai),
       pilot: pilotVsControl(data.initiativeKpis, r.initiative),

@@ -1,10 +1,12 @@
+import { connection } from "next/server";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { meur, multiple, pct } from "@/lib/format";
 import { getFundOverview } from "@/lib/portfolio";
 
-export default function ParticipationsPage() {
+export default async function ParticipationsPage() {
+  await connection();
   const { portcos } = getFundOverview();
   return (
     <>

@@ -22,7 +22,24 @@ npm test                     # calculs + non-régression vs data/checks_output.t
 | `/ia` | Preuve IA : EBITDA prouvé L5 vs prévision, dépense récurrente, heures « gagnées » isolées comme activité, pilote vs témoin (différence de différences) |
 | `/initiatives/[id]` | Fiche initiative : échelle L0 → L5, conversion P&L, dispositif IA, pilote vs témoin, piste d'audit |
 | `/journal` | Journal d'audit complet ; chaque validation L5 est contrôlée (signée par le DAF, même montant, avant cession) |
-| `/assistant` | Chat Claude avec outils : le modèle cite les résultats des fonctions de calcul, il ne calcule rien |
+| `/synthese` | Synthèse pour le comité, imprimable en PDF ; exports CSV (participations, registre, journal) |
+| `/assistant` | Chat Claude avec outils : le modèle cite les résultats des fonctions de calcul, il ne calcule rien. Sans clé API, réponses automatiques construites sur les mêmes outils |
+
+## Saisie
+
+Le sélecteur « Vous agissez en tant que » (barre latérale) choisit l'utilisateur : associé, équipe opérations ou DAF d'une participation (prototype sans authentification ; les droits sont vérifiés côté serveur).
+
+Sur la fiche d'une initiative : passer d'un stade à l'autre (un cran à la fois, avec conditions), mettre à jour KPI et prévision, signer la décision managériale, et pour le DAF de la participation uniquement : valider en L5 ou révoquer. Le registre permet de créer une initiative. Chaque écriture est inscrite au journal d'audit.
+
+Les saisies vont dans une base de travail (`data/navigator.db`, copie de `data/horizon_iii.db` créée au premier lancement, ignorée par git). « Réinitialiser les données de démo » la remet à zéro. La base de référence n'est jamais modifiée.
+
+## Mettre en ligne (Vercel)
+
+1. Pousser le projet sur un dépôt GitHub.
+2. Sur vercel.com : *Add New → Project*, importer le dépôt (framework Next.js détecté, aucun réglage).
+3. Facultatif : variable `ANTHROPIC_API_KEY` pour l'assistant complet.
+
+Sur Vercel, la base de travail vit dans `/tmp` : les saisies sont propres à chaque instance et repartent des données de démo à chaque redémarrage. Pour des saisies durables, passer à une base hébergée (Postgres, le schéma est compatible).
 
 ## Architecture
 
@@ -35,7 +52,9 @@ npm test                     # calculs + non-régression vs data/checks_output.t
 
 ## Règles appliquées
 
-- EBITDA prouvé = stade L5 **et** `validated_by` égal au DAF de la participation (`provenEbitda`). Cible et prévision sont toujours affichées comme non prouvées.
-- Piste d'audit (`l5Evidence`) : une validation L5 doit figurer au journal, signée par le DAF, au montant validé, avant une éventuelle cession. Les données de démo contiennent une anomalie : I24 (Clarem) validée le 30/09/2026, après la cession du 28/11/2025. Le contrôle la signale sans modifier les totaux.
+- EBITDA prouvé = stade L5, `validated_by` égal au DAF de la participation **et** piste d'audit conforme (`provenEbitda`). Une validation douteuse (I24, validée après la cession de Clarem) est écartée et affichée comme telle. Cible et prévision sont toujours affichées comme non prouvées.
+- Passage de stade (`stageTransitionCheck`) : un cran à la fois, L1 = KPI défini, L2 = baseline mesurée, L3 = cible chiffrée, L4 = KPI actuel et prévision renseignés. L5 (`validateL5Check`) : DAF de la participation, depuis L4, décision signée, montant positif, mesure contre témoin pour une initiative IA, participation non cédée.
+- Piste d'audit (`l5Evidence`) : une validation L5 doit figurer au journal, signée par le DAF, au montant validé, avant une éventuelle cession ; une révocation annule la validation précédente.
+- Prévision IA : somme des prévisions de toutes les initiatives IA, y compris celles déjà en L5 (même définition que `checks.py`).
 - Les heures gagnées ne sont jamais converties en euros ; elles apparaissent dans des encadrés en pointillés marqués « activité ».
 - Montants stockés en k€, affichés en M€ avec une décimale (`lib/format.ts`). Un montant non nul inférieur à 50 k€ s'affiche « < 0,1 M€ » plutôt que 0,0 M€.

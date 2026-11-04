@@ -45,3 +45,15 @@ describe("outils du chat", () => {
     expect(runTool("get_value_bridge", { portco_id: "XXX" })).toHaveProperty("erreur");
   });
 });
+
+describe("assistant sans clé API", () => {
+  it("répond aux questions types avec les chiffres des outils", async () => {
+    const { answerWithoutLlm } = await import("@/lib/assistant-fallback");
+    expect(answerWithoutLlm("Combien d'EBITDA IA est prouvé ?").reply).toContain("1,1 M€");
+    expect(answerWithoutLlm("pont de valeur de Bativia").reply).toContain("65,2 M€");
+    expect(answerWithoutLlm("la validation de I24 est-elle fiable ?").reply).toContain("Validée après la cession");
+    expect(answerWithoutLlm("MOIC du fonds").reply).toContain("2,01x");
+    expect(answerWithoutLlm("décisions non signées").reply).toContain("I08");
+    expect(answerWithoutLlm("pilote I21").reply).toContain("favorable");
+  });
+});

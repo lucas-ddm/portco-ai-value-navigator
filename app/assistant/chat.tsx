@@ -4,13 +4,21 @@ import { Loader2, Send, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Turn = { role: "user" | "assistant"; content: string; trace?: { name: string; input: unknown }[]; error?: boolean };
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  trace?: { name: string; input: unknown }[];
+  error?: boolean;
+  offline?: boolean;
+};
 
 const SUGGESTIONS = [
   "Combien d'EBITDA IA est réellement prouvé dans le portefeuille ?",
   "Explique le pont de valeur de Bativia Services.",
   "Le copilote de Nordis crée-t-il de la valeur ?",
   "Quelles initiatives IA sont bloquées par une décision non signée ?",
+  "La validation de I24 est-elle fiable ?",
+  "Pilote contre témoin pour I21 ?",
 ];
 
 export function Chat() {
@@ -37,7 +45,7 @@ export function Chat() {
         ...t,
         data.error
           ? { role: "assistant", content: data.error, error: true }
-          : { role: "assistant", content: data.reply, trace: data.trace },
+          : { role: "assistant", content: data.reply, trace: data.trace, offline: data.mode === "sans_llm" },
       ]);
     } catch {
       setTurns((t) => [...t, { role: "assistant", content: "Le serveur ne répond pas.", error: true }]);
@@ -74,6 +82,9 @@ export function Chat() {
               )}
             >
               {t.content}
+              {t.offline ? (
+                <div className="mt-2 text-[11px] text-muted-foreground">Réponse automatique (mode sans clé API)</div>
+              ) : null}
               {t.trace?.length ? (
                 <div className="mt-2 flex flex-wrap gap-1 border-t border-border pt-2 text-[11px] text-muted-foreground">
                   <Wrench className="size-3" aria-hidden /> Chiffres issus de :

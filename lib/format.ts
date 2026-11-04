@@ -107,6 +107,10 @@ export const EVIDENCE_LABEL: Record<string, string> = {
 export const ACTION_LABEL: Record<string, string> = {
   create: "Création",
   validate_L5: "Validation L5",
+  revoke_L5: "Révocation L5",
+  stage_change: "Changement de stade",
+  decision_signed: "Décision signée",
+  tracking_update: "Mise à jour du suivi",
 };
 
 export function dateTime(iso: string): string {
