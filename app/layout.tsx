@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActorPanel } from "@/components/actor-panel";
-import { ResetDemo } from "@/components/forms/reset-demo";
 import { Nav } from "@/components/nav";
 import { REFERENCE_DB_PATH, loadDataset } from "@/lib/db";
 import { date } from "@/lib/format";
@@ -30,7 +29,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Suspense fallback={null}>
                 <ActorPanel />
               </Suspense>
-              <ResetDemo />
             </div>
             <p className="mt-6 hidden px-3 text-[11px] leading-snug text-subtle md:block">
               Données fictives. Tous les chiffres sont calculés de façon déterministe (lib/metrics.ts). Seul le stade L5

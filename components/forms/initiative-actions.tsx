@@ -8,7 +8,7 @@ import {
   updateTrackingAction,
   validateL5Action,
 } from "@/app/actions";
-import { Feedback, inputClass, labelClass } from "@/components/forms/feedback";
+import { ActionForm, Feedback, inputClass, labelClass } from "@/components/forms/feedback";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABEL } from "@/lib/format";
 import type { TransitionCheck } from "@/lib/metrics";
@@ -50,22 +50,22 @@ export function InitiativeActions(p: InitiativeActionsProps) {
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stade</h4>
         <div className="flex flex-wrap gap-2">
           {p.prev ? (
-            <form action={stageAction}>
+            <ActionForm action={stageAction}>
               <input type="hidden" name="id" value={i.id} />
               <input type="hidden" name="target" value={p.prev.stage} />
               <Button type="submit" variant="outline" size="sm" disabled={stagePending || !p.prev.check.allowed}>
                 <ArrowLeft className="size-3.5" aria-hidden /> Revenir en {p.prev.stage}
               </Button>
-            </form>
+            </ActionForm>
           ) : null}
           {p.next ? (
-            <form action={stageAction}>
+            <ActionForm action={stageAction}>
               <input type="hidden" name="id" value={i.id} />
               <input type="hidden" name="target" value={p.next.stage} />
               <Button type="submit" size="sm" disabled={stagePending || !p.next.check.allowed}>
                 Passer en {p.next.stage} <ArrowRight className="size-3.5" aria-hidden />
               </Button>
-            </form>
+            </ActionForm>
           ) : null}
         </div>
         {i.stage === "L5" ? (
@@ -83,7 +83,7 @@ export function InitiativeActions(p: InitiativeActionsProps) {
       {/* Suivi */}
       <section className="space-y-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Suivi du KPI et de l&apos;EBITDA</h4>
-        <form key={p.version} action={trackAction} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <ActionForm key={p.version} action={trackAction} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <input type="hidden" name="id" value={i.id} />
           <Num name="kpiBaseline" label="KPI baseline" value={i.kpi_baseline} />
           <Num name="kpiCurrent" label="KPI actuel" value={i.kpi_current} />
@@ -106,14 +106,14 @@ export function InitiativeActions(p: InitiativeActionsProps) {
             </Button>
             <Feedback state={trackState} />
           </div>
-        </form>
+        </ActionForm>
         <p className="text-[11px] text-subtle">Montants saisis en k€ (unité de stockage), affichés en M€.</p>
       </section>
 
       {/* Décision */}
       <section className="space-y-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Décision managériale</h4>
-        <form key={p.version} action={decisionAction} className="flex flex-col gap-2 sm:flex-row">
+        <ActionForm key={p.version} action={decisionAction} className="flex flex-col gap-2 sm:flex-row">
           <input type="hidden" name="id" value={i.id} />
           <input
             name="decision"
@@ -125,7 +125,7 @@ export function InitiativeActions(p: InitiativeActionsProps) {
           <Button type="submit" variant="outline" size="sm" disabled={decisionPending}>
             {i.decision_signed ? "Mettre à jour" : "Signer la décision"}
           </Button>
-        </form>
+        </ActionForm>
         <p className="text-[11px] text-subtle">
           Sans décision qui convertit le gain (suppression de coût, gel d&apos;embauche, hausse de prix), il n&apos;y a pas d&apos;EBITDA.
         </p>
@@ -138,15 +138,15 @@ export function InitiativeActions(p: InitiativeActionsProps) {
           <ShieldCheck className="size-3.5" aria-hidden /> Validation L5 · réservée à {p.cfo} (DAF)
         </h4>
         {i.stage === "L5" ? (
-          <form key={p.version} action={revokeAction} className="flex flex-col gap-2 sm:flex-row">
+          <ActionForm key={p.version} action={revokeAction} className="flex flex-col gap-2 sm:flex-row">
             <input type="hidden" name="id" value={i.id} />
             <input name="reason" placeholder="Motif de la révocation" className={inputClass} aria-label="Motif" />
             <Button type="submit" variant="outline" size="sm" disabled={revokePending || !p.revoke.allowed}>
               Révoquer la validation
             </Button>
-          </form>
+          </ActionForm>
         ) : (
-          <form key={p.version} action={validAction} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <ActionForm key={p.version} action={validAction} className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <input type="hidden" name="id" value={i.id} />
             <label className={labelClass}>
               Impact EBITDA constaté (k€/an)
@@ -160,7 +160,7 @@ export function InitiativeActions(p: InitiativeActionsProps) {
             <Button type="submit" size="sm" disabled={validPending || !p.validate.allowed}>
               Valider en L5
             </Button>
-          </form>
+          </ActionForm>
         )}
         {i.stage !== "L5" && !p.validate.allowed ? (
           <ul className="list-inside list-disc text-xs text-muted-foreground">

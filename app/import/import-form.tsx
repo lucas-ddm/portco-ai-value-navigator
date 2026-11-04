@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, FileUp, Info } from "lucide-react";
 import { confirmImportAction, previewReportingAction, type ImportState } from "@/app/actions";
-import { inputClass, labelClass } from "@/components/forms/feedback";
+import { ActionForm, inputClass, labelClass } from "@/components/forms/feedback";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { REPORTING_COLUMNS } from "@/lib/reporting";
@@ -17,11 +17,14 @@ export function ImportForm({ portcos, defaultPortco }: { portcos: { id: string; 
   const [doneState, confirmAction, confirmPending] = useActionState(confirmImportAction, null as ImportState);
   const preview = previewState?.stage === "preview" ? previewState : null;
   const result = doneState?.stage === "done" ? doneState.result : null;
+  // Le navigateur normalise les fins de ligne à l'envoi : on compare sans en tenir compte.
+  const sameFile = (a: string, b: string | undefined) => b !== undefined && a.replace(/\r\n?/g, "\n") === b.replace(/\r\n?/g, "\n");
+  const alreadyImported = doneState?.stage === "done" && doneState.result.ok && sameFile(doneState.csv, preview?.csv);
   const cfo = portcos.find((p) => p.id === portcoId)?.cfo;
 
   return (
     <div className="space-y-6">
-      <form action={previewAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 md:flex-row md:items-end">
+      <ActionForm action={previewAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 md:flex-row md:items-end">
         <label className={labelClass}>
           Participation
           <select name="portcoId" value={portcoId} onChange={(e) => setPortcoId(e.target.value)} className={inputClass}>
@@ -45,7 +48,7 @@ export function ImportForm({ portcos, defaultPortco }: { portcos: { id: string; 
         >
           <Download className="size-3.5" aria-hidden /> Modèle pré-rempli
         </a>
-      </form>
+      </ActionForm>
       <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
         <Info className="mt-px size-3.5 shrink-0" aria-hidden />
         Colonnes : periode (AAAA-MM), version (reel, budget ou bp), chiffre_affaires, marge_brute, opex, ebitda, capex,
@@ -115,17 +118,17 @@ export function ImportForm({ portcos, defaultPortco }: { portcos: { id: string; 
             </Table>
           ) : null}
 
-          <form action={confirmAction} className="flex flex-wrap items-center gap-3">
+          <ActionForm action={confirmAction} className="flex flex-wrap items-center gap-3">
             <input type="hidden" name="portcoId" value={preview.portcoId} />
             <input type="hidden" name="csv" value={preview.csv} />
-            <Button type="submit" size="sm" disabled={confirmPending || !preview.preview.canImport || !preview.allowed}>
+            <Button type="submit" size="sm" disabled={confirmPending || alreadyImported || !preview.preview.canImport || !preview.allowed}>
               Confirmer l&apos;import
             </Button>
             {!preview.preview.canImport ? <span className="text-xs text-critical">Corrigez les erreurs avant d&apos;importer.</span> : null}
             {preview.preview.canImport && !preview.allowed ? (
               <span className="text-xs text-critical">Vous n&apos;êtes pas autorisé à importer pour cette participation.</span>
             ) : null}
-          </form>
+          </ActionForm>
         </div>
       ) : null}
 

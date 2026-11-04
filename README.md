@@ -10,7 +10,10 @@ npm install
 cp .env.example .env.local   # renseigner ANTHROPIC_API_KEY pour l'assistant
 npm run dev                  # http://localhost:3000
 npm test                     # calculs + non-régression vs data/checks_output.txt
+npm run test:e2e             # parcours navigateur (build + serveurs lancés automatiquement)
 ```
+
+Première exécution des tests navigateur en local : `npx playwright install chromium`.
 
 ## Pages
 
@@ -34,11 +37,18 @@ Sur la fiche d'une initiative : passer d'un stade à l'autre (un cran à la fois
 
 Les saisies vont dans une base de travail (`data/navigator.db`, copie de `data/horizon_iii.db` créée au premier lancement, ignorée par git). « Réinitialiser les données de démo » la remet à zéro. La base de référence n'est jamais modifiée.
 
+## Connexion
+
+- **Sans variable** : mode démo, on choisit qui on est dans la barre latérale.
+- **`NAVIGATOR_PASSWORD`** défini : connexion obligatoire (page `/login`), session signée de 12 h, sélecteur et réinitialisation désactivés. Les API répondent 401 sans session.
+- **`NAVIGATOR_PASSWORDS`** (facultatif) : mots de passe individuels, prioritaires sur le mot de passe commun, au format JSON `{"Marc Delorme": "…", "Sophie Laurent": "…"}`. À utiliser pour que seul le vrai DAF puisse valider en L5.
+- **`NAVIGATOR_SECRET`** (facultatif) : clé de signature des sessions ; à défaut, dérivée du mot de passe (le changer déconnecte tout le monde).
+
 ## Mettre en ligne (Vercel)
 
 1. Pousser le projet sur un dépôt GitHub.
 2. Sur vercel.com : *Add New → Project*, importer le dépôt (framework Next.js détecté, aucun réglage).
-3. Facultatif : variable `ANTHROPIC_API_KEY` pour l'assistant complet.
+3. Variables (*Settings → Environment Variables*) : `NAVIGATOR_PASSWORD` (recommandé dès que l'adresse est partagée), `NAVIGATOR_PASSWORDS` (facultatif), `ANTHROPIC_API_KEY` (facultatif, assistant complet). Redéployer après modification.
 
 Sur Vercel, la base de travail vit dans `/tmp` : les saisies sont propres à chaque instance et repartent des données de démo à chaque redémarrage. Pour des saisies durables, passer à une base hébergée (Postgres, le schéma est compatible).
 

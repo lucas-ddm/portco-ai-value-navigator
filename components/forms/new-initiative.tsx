@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import { Plus } from "lucide-react";
 import { createInitiativeAction } from "@/app/actions";
-import { Feedback, inputClass, labelClass } from "@/components/forms/feedback";
+import { ActionForm, Feedback, inputClass, labelClass } from "@/components/forms/feedback";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_LABEL, MECHANISM_LABEL, PNL_LABEL } from "@/lib/format";
 
@@ -22,7 +22,7 @@ export function NewInitiative({ portcos }: { portcos: { id: string; name: string
       </option>
     ));
   return (
-    <form action={action} className="w-full rounded-xl border border-border bg-surface p-4">
+    <ActionForm action={action} succeeded={state?.ok} resetOnSuccess className="w-full rounded-xl border border-border bg-surface p-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className={`${labelClass} sm:col-span-2`}>
           Nom de l&apos;initiative
@@ -77,6 +77,6 @@ export function NewInitiative({ portcos }: { portcos: { id: string; name: string
         </Button>
         <Feedback state={state} />
       </div>
-    </form>
+    </ActionForm>
   );
 }

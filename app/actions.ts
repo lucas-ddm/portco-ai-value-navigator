@@ -3,8 +3,11 @@
 // qui vérifie les droits, puis rafraîchissent l'affichage.
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
-import { ACTOR_COOKIE, resolveActor } from "@/lib/actors";
+import { redirect } from "next/navigation";
+import { ACTOR_COOKIE, listActors } from "@/lib/actors";
+import { SESSION_COOKIE, SESSION_MAX_AGE_S, authEnabled, checkPassword, createSession } from "@/lib/auth";
 import { loadDataset, resetWorkDb } from "@/lib/db";
+import { getCurrentActor } from "@/lib/session";
 import {
   canImportReporting,
   changeStage,
@@ -23,8 +26,7 @@ import type { Initiative, Stage } from "@/lib/types";
 export type ActionState = MutationResult | null;
 
 async function currentActor(): Promise<string> {
-  const store = await cookies();
-  return resolveActor(loadDataset().portcos, store.get(ACTOR_COOKIE)?.value).name;
+  return (await getCurrentActor()).name;
 }
 
 function done(result: MutationResult): ActionState {
@@ -41,6 +43,7 @@ function num(f: FormData, k: string): number | null {
 }
 
 export async function setActorAction(formData: FormData) {
+  if (authEnabled()) return; // avec connexion, on ne change pas d'identité
   const store = await cookies();
   store.set(ACTOR_COOKIE, str(formData, "actor"), { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
   refresh();
@@ -91,6 +94,7 @@ export async function createInitiativeAction(_: ActionState, formData: FormData)
 }
 
 export async function resetDemoAction(): Promise<ActionState> {
+  if (authEnabled()) return { ok: false, error: "Réinitialisation désactivée quand la connexion est activée." };
   resetWorkDb();
   refresh();
   return { ok: true, message: "Données de démonstration restaurées." };
@@ -99,7 +103,7 @@ export async function resetDemoAction(): Promise<ActionState> {
 export type ImportState =
   | null
   | { stage: "preview"; portcoId: string; csv: string; preview: ReportingPreview; allowed: boolean }
-  | { stage: "done"; result: MutationResult }
+  | { stage: "done"; result: MutationResult; csv: string }
   | { stage: "error"; error: string };
 
 export async function previewReportingAction(_: ImportState, formData: FormData): Promise<ImportState> {
@@ -115,7 +119,33 @@ export async function previewReportingAction(_: ImportState, formData: FormData)
 }
 
 export async function confirmImportAction(_: ImportState, formData: FormData): Promise<ImportState> {
-  const result = importReporting(await currentActor(), str(formData, "portcoId"), String(formData.get("csv") ?? ""));
+  const csv = String(formData.get("csv") ?? "");
+  const result = importReporting(await currentActor(), str(formData, "portcoId"), csv);
   if (result.ok) refresh();
-  return { stage: "done", result };
+  return { stage: "done", result, csv };
+}
+
+export type LoginState = { error: string } | null;
+
+export async function loginAction(_: LoginState, formData: FormData): Promise<LoginState> {
+  const name = str(formData, "name");
+  const known = listActors(loadDataset().portcos).some((a) => a.name === name);
+  if (!known || !(await checkPassword(name, String(formData.get("password") ?? "")))) {
+    return { error: "Utilisateur ou mot de passe incorrect." };
+  }
+  const store = await cookies();
+  store.set(SESSION_COOKIE, await createSession(name), {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_MAX_AGE_S,
+  });
+  const next = str(formData, "next");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+}
+
+export async function logoutAction() {
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect("/login");
 }
