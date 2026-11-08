@@ -118,3 +118,12 @@ export function dateTime(iso: string): string {
   const [d, t] = iso.split("T");
   return t ? `${date(d)} ${t.slice(0, 5)}` : date(d);
 }
+
+export const STAGE_REQUIREMENT_LABEL: Record<string, string> = {
+  L0: "Idée enregistrée au registre",
+  L1: "KPI et ligne du P&L définis",
+  L2: "Situation de départ (baseline) mesurée",
+  L3: "Objectif EBITDA chiffré, pilote lancé",
+  L4: "Effet mesuré, prévision EBITDA renseignée",
+  L5: "Impact validé par le DAF de la participation",
+};

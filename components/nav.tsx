@@ -1,41 +1,61 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Building2, FileText, FileUp, LayoutDashboard, ListChecks, ScrollText, Sparkles } from "lucide-react";
+import { Bot, Building2, FileText, FileUp, LayoutDashboard, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { href: "/", label: "Vue fonds", icon: LayoutDashboard },
-  { href: "/participations", label: "Participations", icon: Building2 },
-  { href: "/registre", label: "Registre des initiatives", icon: ListChecks },
-  { href: "/ia", label: "Preuve IA", icon: Sparkles },
-  { href: "/journal", label: "Journal d'audit", icon: ScrollText },
-  { href: "/synthese", label: "Synthèse comité", icon: FileText },
-  { href: "/import", label: "Import de reporting", icon: FileUp },
-  { href: "/assistant", label: "Assistant", icon: Bot },
+const GROUPS = [
+  {
+    title: "Portefeuille",
+    links: [
+      { href: "/", label: "Vue fonds", icon: LayoutDashboard },
+      { href: "/participations", label: "Participations", icon: Building2 },
+    ],
+  },
+  {
+    title: "Création de valeur",
+    links: [
+      { href: "/ia", label: "Preuve de l'impact IA", icon: ShieldCheck },
+      { href: "/registre", label: "Plan de création de valeur", icon: ListChecks },
+    ],
+  },
+  {
+    title: "Gouvernance",
+    links: [
+      { href: "/synthese", label: "Synthèse comité", icon: FileText },
+      { href: "/journal", label: "Journal d'audit", icon: ScrollText },
+      { href: "/import", label: "Import de reporting", icon: FileUp },
+    ],
+  },
+  { title: "Outils", links: [{ href: "/assistant", label: "Assistant", icon: Bot }] },
 ];
 
 export function Nav() {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 overflow-x-auto md:flex-col">
-      {LINKS.map(({ href, label, icon: Icon }) => {
-        const active =
-          href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/registre" && pathname.startsWith("/initiatives"));
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-surface-2 hover:text-foreground",
-              active && "bg-surface-2 font-medium text-foreground",
-            )}
-          >
-            <Icon className="size-4" aria-hidden />
-            {label}
-          </Link>
-        );
-      })}
+    <nav className="flex gap-4 overflow-x-auto md:flex-col md:gap-5">
+      {GROUPS.map((g) => (
+        <div key={g.title} className="flex gap-1 md:flex-col">
+          <div className="label-caps hidden px-3 pb-1 md:block">{g.title}</div>
+          {g.links.map(({ href, label, icon: Icon }) => {
+            const active =
+              href === "/" ? pathname === "/" : pathname.startsWith(href) || (href === "/registre" && pathname.startsWith("/initiatives"));
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  "flex items-center gap-2.5 whitespace-nowrap rounded-sm px-3 py-1.5 text-[13.5px] text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+                  active && "bg-surface-2 font-medium text-foreground",
+                )}
+              >
+                <Icon className="size-4 opacity-80" aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }

@@ -1,116 +1,136 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { MoicChart } from "@/components/charts/charts";
+import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Stat } from "@/components/stat";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProofBar } from "@/components/proof-bar";
+import { Section } from "@/components/section";
+import { KpiStrip, Stat } from "@/components/stat";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { date, meur, multiple, pct } from "@/lib/format";
+import { scaleMax, share } from "@/lib/metrics";
 import { getAiOverview, getFundOverview } from "@/lib/portfolio";
 
 export default async function FundPage() {
   await connection();
-  const { fund, totals, portcos } = getFundOverview();
-  const ai = getAiOverview().totals;
+  const { fund, totals: t, portcos } = getFundOverview();
+  const { split } = getAiOverview();
+  const below = portcos.filter((p) => p.moic < 1);
+  const realized = portcos.filter((p) => p.status === "realized");
+  const max = scaleMax(portcos.map((p) => p.moic));
+
   return (
     <>
       <PageHeader
-        title="Vue fonds"
-        subtitle={`${fund.name} · millésime ${fund.vintage} · taille ${meur(fund.size_keur)} · valorisation au ${date(fund.as_of_date)}`}
+        kicker="Portefeuille"
+        title={fund.name.replace(" (fictif)", "")}
+        subtitle={`Millésime ${fund.vintage} · taille ${meur(fund.size_keur)} · ${portcos.length} participations dont ${realized.length} cédée · valorisation au ${date(fund.as_of_date)}`}
+        message={
+          <>
+            Le fonds affiche un MOIC brut de <strong>{multiple(t.moic)}</strong> et un TRI brut de <strong>{pct(t.irr)}</strong>{" "}
+            sur {meur(t.invested)} investis, dont {meur(t.distributed)} déjà distribués (DPI {multiple(t.dpi)}).
+            {below.length ? (
+              <>
+                {" "}
+                {below.map((p) => p.name).join(", ")} {below.length > 1 ? "sont" : "est"} sous 1,0x.
+              </>
+            ) : null}{" "}
+            L&apos;IA a produit <strong>{meur(split.proven)}</strong> d&apos;EBITDA prouvé à ce jour.
+          </>
+        }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <Stat label="Investi" value={meur(totals.invested)} />
-        <Stat label="Valeur résiduelle" value={meur(totals.value)} />
-        <Stat label="Distribué" value={meur(totals.distributed)} />
-        <Stat label="MOIC brut" value={multiple(totals.moic)} />
-        <Stat label="TRI brut" value={pct(totals.irr)} />
-        <Stat label="DPI" value={multiple(totals.dpi)} hint={`RVPI ${multiple(totals.rvpi)}`} />
-      </div>
+      <KpiStrip>
+        <Stat label="Investi" value={meur(t.invested)} />
+        <Stat label="Valeur résiduelle" value={meur(t.value)} />
+        <Stat label="Distribué" value={meur(t.distributed)} />
+        <Stat label="MOIC brut" value={multiple(t.moic)} />
+        <Stat label="TRI brut" value={pct(t.irr)} />
+        <Stat label="DPI" value={multiple(t.dpi)} hint={`RVPI ${multiple(t.rvpi)}`} />
+      </KpiStrip>
 
-      <div className="mt-3 grid gap-3 md:grid-cols-3">
-        <Stat
-          tone="proven"
-          label="EBITDA IA prouvé (L5, validé DAF)"
-          value={meur(ai.provenEbitda)}
-          hint={<Link className="underline underline-offset-2" href="/ia">Voir la preuve IA</Link>}
-        />
-        <Stat label="EBITDA IA en prévision (non prouvé)" value={meur(ai.forecastEbitda)} hint={`Cible ${meur(ai.targetEbitda)}`} />
-        <Stat label="Dépense IA récurrente" value={`${meur(ai.recurringCost)} / an`} hint={`Build cumulé ${meur(ai.buildCost)}`} />
-      </div>
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle>Participations</CardTitle>
-            <CardDescription>Montants en M€, part du fonds. Classées par date d&apos;entrée.</CardDescription>
-          </CardHeader>
-          <CardContent className="px-2">
-            <Table className="tabular">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Participation</TableHead>
-                  <TableHead>Entrée</TableHead>
-                  <TableHead className="text-right">Détention</TableHead>
-                  <TableHead className="text-right">Investi</TableHead>
-                  <TableHead className="text-right">Valeur</TableHead>
-                  <TableHead className="text-right">Distribué</TableHead>
-                  <TableHead className="text-right">MOIC</TableHead>
-                  <TableHead className="text-right">TRI</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {portcos.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell>
-                      <Link href={`/participations/${p.id}`} className="font-medium hover:underline">
-                        {p.name}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">
-                        {p.sector}
-                        {p.status === "realized" ? (
-                          <Badge variant="muted" className="ml-2">
-                            Cédée
-                          </Badge>
-                        ) : null}
+      <div className="mt-6 space-y-6">
+        <Section
+          number="1"
+          title="Performance par participation"
+          unit="M€, part du fonds"
+          flush
+          footnote="MOIC brut = (valeur résiduelle + distributions) / montants investis, réinvestissements inclus. TRI brut calculé sur les flux du fonds et la valeur résiduelle à la date de valorisation. Avant frais et carried interest."
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Participation</TableHead>
+                <TableHead>Entrée</TableHead>
+                <TableHead className="text-right">Détention</TableHead>
+                <TableHead className="text-right">Investi</TableHead>
+                <TableHead className="text-right">Valeur</TableHead>
+                <TableHead className="text-right">Distribué</TableHead>
+                <TableHead className="w-[200px]">MOIC brut</TableHead>
+                <TableHead className="pr-5 text-right">TRI brut</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {portcos.map((p) => (
+                <TableRow key={p.id}>
+                  <TableCell className="pl-5">
+                    <Link href={`/participations/${p.id}`} className="font-medium text-accent hover:underline">
+                      {p.name}
+                    </Link>
+                    <div className="text-xs text-subtle">
+                      {p.sector}
+                      {p.status === "realized" ? " · cédée" : ""}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{date(p.entryDate)}</TableCell>
+                  <TableCell className="text-right">{pct(p.ownership, 0)}</TableCell>
+                  <TableCell className="text-right">{meur(p.invested)}</TableCell>
+                  <TableCell className="text-right">{meur(p.value)}</TableCell>
+                  <TableCell className="text-right">{meur(p.distributed)}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <div className="relative h-2 flex-1 bg-surface-2">
+                        <div
+                          className={p.moic < 1 ? "h-2 bg-critical" : "h-2 bg-accent"}
+                          style={{ width: `${share(p.moic, max) * 100}%` }}
+                        />
+                        <div className="absolute inset-y-[-3px] w-px bg-foreground/60" style={{ left: `${share(1, max) * 100}%` }} title="1,0x" />
                       </div>
-                    </TableCell>
-                    <TableCell>{date(p.entryDate)}</TableCell>
-                    <TableCell className="text-right">{pct(p.ownership, 0)}</TableCell>
-                    <TableCell className="text-right">{meur(p.invested)}</TableCell>
-                    <TableCell className="text-right">{meur(p.value)}</TableCell>
-                    <TableCell className="text-right">{meur(p.distributed)}</TableCell>
-                    <TableCell className={`text-right font-medium ${p.moic < 1 ? "text-critical" : ""}`}>{multiple(p.moic)}</TableCell>
-                    <TableCell className={`text-right ${p.irr < 0 ? "text-critical" : ""}`}>{pct(p.irr)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-              <TableFooter>
-                <TableRow>
-                  <TableCell>Fonds</TableCell>
-                  <TableCell />
-                  <TableCell />
-                  <TableCell className="text-right">{meur(totals.invested)}</TableCell>
-                  <TableCell className="text-right">{meur(totals.value)}</TableCell>
-                  <TableCell className="text-right">{meur(totals.distributed)}</TableCell>
-                  <TableCell className="text-right">{multiple(totals.moic)}</TableCell>
-                  <TableCell className="text-right">{pct(totals.irr)}</TableCell>
+                      <span className={`w-12 text-right font-semibold ${p.moic < 1 ? "text-critical" : ""}`}>{multiple(p.moic)}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className={`pr-5 text-right ${p.irr < 0 ? "text-critical" : ""}`}>{pct(p.irr)}</TableCell>
                 </TableRow>
-              </TableFooter>
-            </Table>
-          </CardContent>
-        </Card>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell className="pl-5" colSpan={3}>
+                  Total fonds
+                </TableCell>
+                <TableCell className="text-right">{meur(t.invested)}</TableCell>
+                <TableCell className="text-right">{meur(t.value)}</TableCell>
+                <TableCell className="text-right">{meur(t.distributed)}</TableCell>
+                <TableCell>
+                  <span className="block text-right">{multiple(t.moic)}</span>
+                </TableCell>
+                <TableCell className="pr-5 text-right">{pct(t.irr)}</TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </Section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>MOIC brut par participation</CardTitle>
-            <CardDescription>(Valeur + distribué) / investi. Ligne pointillée : 1,0x.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <MoicChart rows={[...portcos].sort((a, b) => b.moic - a.moic).map((p) => ({ name: p.name, moic: p.moic }))} />
-          </CardContent>
-        </Card>
+        <Section
+          number="2"
+          title="Impact de l'IA sur l'EBITDA du portefeuille"
+          unit="M€ d'EBITDA"
+          actions={
+            <Link href="/ia" className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+              Détail <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          }
+        >
+          <ProofBar split={split} />
+        </Section>
       </div>
     </>
   );

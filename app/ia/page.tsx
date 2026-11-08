@@ -1,189 +1,183 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { Info, ShieldCheck } from "lucide-react";
-import { FunnelChart, PilotChart } from "@/components/charts/charts";
-import { AlertBadges, StageBadge, StatusBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { Stat } from "@/components/stat";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { MEASUREMENT_LABEL, MECHANISM_LABEL, date, hours, int, kpiValue, meur, multiple, pct } from "@/lib/format";
+import { ProofBar } from "@/components/proof-bar";
+import { Section } from "@/components/section";
+import { KpiStrip, Stat } from "@/components/stat";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { MEASUREMENT_LABEL, STAGE_LABEL, date, hours, meur, multiple, pct } from "@/lib/format";
 import { getAiOverview } from "@/lib/portfolio";
 
 export default async function AiPage() {
   await connection();
-  const { totals: t, funnel, initiatives } = getAiOverview();
-  const noBaseline = initiatives.filter((r) => r.alerts.includes("no_baseline"));
-  const unsigned = initiatives.filter((r) => r.alerts.includes("decision_unsigned"));
-  const hoursOnly = initiatives.filter((r) => r.alerts.includes("hours_without_pnl"));
+  const { totals: t, split, initiatives } = getAiOverview();
+  const proven = initiatives.filter((r) => r.proven > 0);
+  const pipeline = initiatives
+    .filter((r) => r.proven === 0)
+    .sort((a, b) => (b.initiative.ebitda_forecast_keur ?? 0) - (a.initiative.ebitda_forecast_keur ?? 0));
+  const activity = initiatives.filter((r) => r.alerts.includes("hours_without_pnl"));
+  const validators = [...new Set(proven.map((r) => r.portcoName))];
 
   return (
     <>
       <PageHeader
-        title="Preuve de l'impact P&L de l'IA"
-        subtitle={`${t.count} initiatives IA dans le portefeuille. Seul le stade L5, validé par le DAF de la participation, compte comme EBITDA prouvé.`}
+        kicker="Création de valeur"
+        title="Preuve de l'impact IA"
+        subtitle={`${t.count} initiatives IA dans ${t.portcoCount} participations · montants en M€ d'EBITDA annuel`}
+        message={
+          <>
+            Sur un objectif de <strong>{meur(split.target)}</strong> d&apos;EBITDA, <strong>{meur(split.proven)}</strong> est
+            prouvé ({pct(split.provenShare, 0)}), validé par les DAF de {validators.join(" et ")}.{" "}
+            <strong>{meur(split.forecastNotProven)}</strong> restent à prouver et {meur(split.notCovered)} de l&apos;objectif
+            n&apos;ont pas encore de prévision en face.
+          </>
+        }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          tone="proven"
-          label="EBITDA IA prouvé (L5, validé DAF)"
-          value={meur(t.provenEbitda)}
-          hint={
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="size-3 text-good" aria-hidden /> Seul chiffre opposable au comité
-            </span>
-          }
-        />
-        <Stat label="EBITDA IA en prévision" value={meur(t.forecastEbitda)} hint={`Non prouvé · cible ${meur(t.targetEbitda)}`} />
+      <KpiStrip>
+        <Stat tone="proven" label="EBITDA prouvé" value={meur(t.provenEbitda)} hint="L5, validé par le DAF" />
+        <Stat label="Reste à prouver" value={meur(split.forecastNotProven)} hint="Prévisions non validées" />
         <Stat
           label="Dépense IA récurrente"
           value={`${meur(t.recurringCost)} / an`}
-          hint={`Run + tokens · build cumulé ${meur(t.buildCost)}`}
+          hint={`Couverte ${multiple(t.provenToRecurringCost)} par l'EBITDA prouvé`}
         />
-        <Stat
-          label="EBITDA prouvé / dépense récurrente"
-          value={t.provenToRecurringCost === null ? "–" : multiple(t.provenToRecurringCost)}
-        />
-      </div>
+        <Stat tone="activity" label="Heures déclarées" value={hours(t.hoursWithoutPnl)} hint="Activité, sans impact P&L" />
+      </KpiStrip>
 
-      <div className="mt-3 grid gap-3 md:grid-cols-3">
-        <Stat
-          tone="activity"
-          label="Heures « gagnées » sans conversion P&L"
-          value={hours(t.hoursWithoutPnl)}
-          hint="Métrique d'activité. Jamais comptée comme gain P&L tant qu'aucune décision ne les convertit."
-        />
-        <Stat label="Initiatives IA sans baseline" value={`${t.noBaseline}`} hint={noBaseline.map((r) => r.initiative.id).join(", ")} />
-        <Stat
-          label="Décision managériale non signée"
-          value={`${t.unsignedDecision}`}
-          hint={unsigned.map((r) => r.initiative.id).join(", ")}
-        />
-      </div>
+      <div className="mt-6 space-y-6">
+        <Section
+          number="1"
+          title="De l'objectif à la preuve"
+          unit="M€ d'EBITDA"
+          footnote="Seul le stade L5, validé par le DAF de la participation avec une piste d'audit conforme, compte comme prouvé. Prévision : estimation des équipes, non auditée (y compris pour les initiatives déjà validées)."
+        >
+          <ProofBar split={split} />
+        </Section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <Card>
-          <CardHeader>
-            <CardTitle>Entonnoir de preuve IA (L0 → L5)</CardTitle>
-            <CardDescription>EBITDA cible, en prévision et prouvé par stade (axe en M€).</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FunnelChart buckets={funnel} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-1.5">
-              <Info className="size-4 text-muted-foreground" aria-hidden /> Le piège des heures gagnées
-            </CardTitle>
-            <CardDescription>Heures déclarées par des initiatives sans EBITDA validé.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {hoursOnly.map((r) => (
-              <div key={r.initiative.id} className="flex items-start justify-between gap-3 border-b border-border pb-2 last:border-0">
-                <div>
-                  <Link href={`/initiatives/${r.initiative.id}`} className="font-medium hover:underline">
-                    {r.initiative.id} {r.initiative.name}
-                  </Link>
-                  <div className="text-xs text-muted-foreground">
-                    {r.portcoName} · {r.initiative.managerial_decision || "Aucune décision managériale"}
-                  </div>
-                </div>
-                <div className="tabular shrink-0 text-right">{hours(r.ai?.hours_saved_yr ?? 0)}</div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
+        <Section number="2" title="Impact prouvé" unit="M€" flush>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Initiative</TableHead>
+                <TableHead>Participation</TableHead>
+                <TableHead>Validé par</TableHead>
+                <TableHead className="text-right">Coût récurrent / an</TableHead>
+                <TableHead className="pr-5 text-right">EBITDA prouvé</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {proven.map((r) => (
+                <TableRow key={r.initiative.id}>
+                  <TableCell className="pl-5">
+                    <InitiativeLink id={r.initiative.id} name={r.initiative.name} />
+                  </TableCell>
+                  <TableCell>{r.portcoName}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {r.initiative.validated_by}, DAF · {date(r.initiative.validated_at)}
+                  </TableCell>
+                  <TableCell className="text-right">{meur(r.recurringCost)}</TableCell>
+                  <TableCell className="pr-5 text-right font-semibold">{meur(r.proven)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell className="pl-5" colSpan={3}>
+                  Total prouvé
+                </TableCell>
+                <TableCell className="text-right">{meur(t.provenRecurringCost)}</TableCell>
+                <TableCell className="pr-5 text-right">{meur(t.provenEbitda)}</TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </Section>
 
-      <h2 className="mb-3 mt-8 text-base font-semibold">Initiatives IA</h2>
-      <div className="grid gap-4 xl:grid-cols-2">
-        {initiatives.map((r) => {
-          const i = r.initiative;
-          const ai = r.ai!;
-          const p = r.pilot;
-          return (
-            <Card key={i.id}>
-              <CardHeader>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <CardTitle>
-                      <Link href={`/initiatives/${i.id}`} className="hover:underline">
-                        <span className="text-subtle">{i.id}</span> {i.name}
-                      </Link>
-                    </CardTitle>
-                    <CardDescription className="mt-1">
-                      <Link href={`/participations/${i.portco_id}`} className="hover:underline">
-                        {r.portcoName}
-                      </Link>{" "}
-                      · {ai.use_case} · {ai.tech_stack}
-                    </CardDescription>
-                  </div>
-                  <div className="flex gap-1">
-                    <StageBadge stage={i.stage} proven={r.proven !== 0} />
-                    <StatusBadge status={i.status} />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm tabular sm:grid-cols-4">
-                  <Field label="Prouvé (L5)" value={r.proven ? meur(r.proven) : "–"} strong={r.proven !== 0} />
-                  <Field label="Prévision" value={meur(i.ebitda_forecast_keur)} />
-                  <Field label="Cible" value={meur(i.ebitda_target_keur)} />
-                  <Field label="Coût récurrent" value={`${meur(r.recurringCost)} / an`} />
-                  <Field label="Mesure" value={MEASUREMENT_LABEL[ai.measurement_status]} />
-                  <Field label="Mécanisme" value={MECHANISM_LABEL[i.conversion_mechanism] ?? i.conversion_mechanism} />
-                  <Field label="Adoption" value={`${int(ai.users_active)} / ${int(ai.users_target)} (${pct(r.adoption, 0)})`} />
-                  <Field label="Heures (activité)" value={hours(ai.hours_saved_yr)} />
-                </div>
+        <Section
+          number="3"
+          title="Initiatives à transformer en EBITDA"
+          description="Classées par EBITDA attendu. La dernière colonne indique ce qui manque pour atteindre la preuve."
+          unit="M€"
+          flush
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Initiative</TableHead>
+                <TableHead>Participation</TableHead>
+                <TableHead>Stade</TableHead>
+                <TableHead>Mesure</TableHead>
+                <TableHead className="text-right">Prévision</TableHead>
+                <TableHead className="pr-5">Prochaine étape</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pipeline.map((r) => (
+                <TableRow key={r.initiative.id}>
+                  <TableCell className="whitespace-normal pl-5">
+                    <InitiativeLink id={r.initiative.id} name={r.initiative.name} />
+                  </TableCell>
+                  <TableCell>{r.portcoName}</TableCell>
+                  <TableCell className="text-muted-foreground">{STAGE_LABEL[r.initiative.stage]}</TableCell>
+                  <TableCell className="text-muted-foreground">{r.ai ? MEASUREMENT_LABEL[r.ai.measurement_status] : "–"}</TableCell>
+                  <TableCell className="text-right font-medium">{meur(r.initiative.ebitda_forecast_keur)}</TableCell>
+                  <TableCell className="whitespace-normal pr-5">{r.nextStep}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Section>
 
-                <div className="text-sm">
-                  <div className="text-xs text-muted-foreground">KPI · {i.kpi_name}</div>
-                  <div className="tabular">
-                    baseline {kpiValue(i.kpi_baseline)} → actuel {kpiValue(i.kpi_current)} · cible {kpiValue(i.kpi_target)}
-                    {r.progress !== null ? ` · ${pct(r.progress, 0)} du chemin` : ""}
-                  </div>
-                </div>
-
-                {p.series.length >= 2 ? (
-                  <div>
-                    <div className="mb-1 text-xs text-muted-foreground">
-                      Pilote ({ai.pilot_scope}) vs témoin ({ai.control_scope}) · différence de différences{" "}
-                      <span className={p.favourable ? "font-medium text-good-text" : "font-medium text-critical"}>
-                        {kpiValue(p.diffInDiff)} {p.favourable ? "(favorable)" : "(défavorable)"}
-                      </span>
-                    </div>
-                    <PilotChart series={p.series} kpiName={i.kpi_name} />
-                  </div>
-                ) : (
-                  <p className="rounded-md bg-surface-2 px-3 py-2 text-xs text-muted-foreground">
-                    Pas de série pilote / témoin : l&apos;impact ne peut pas être isolé.
-                  </p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="text-muted-foreground">
-                    Décision : {i.managerial_decision || "aucune"}{" "}
-                    {i.decision_signed ? <Badge variant="good">signée</Badge> : <Badge variant="warning">non signée</Badge>}
-                    {i.validated_by ? ` · validé par ${i.validated_by} le ${date(i.validated_at)}` : ""}
-                  </div>
-                  <AlertBadges alerts={r.alerts} />
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <Section
+          number="4"
+          title="Activité déclarée sans impact P&L"
+          unit="heures / an"
+          footnote="Les heures « gagnées » mesurent l'usage de l'outil. Elles ne deviennent de l'EBITDA que si une décision les convertit (poste non remplacé, sous-traitance arrêtée, recrutement gelé). Elles ne sont jamais converties en euros ici."
+          flush
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="pl-5">Initiative</TableHead>
+                <TableHead>Participation</TableHead>
+                <TableHead>Décision de conversion</TableHead>
+                <TableHead className="pr-5 text-right">Heures déclarées</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {activity.map((r) => (
+                <TableRow key={r.initiative.id}>
+                  <TableCell className="pl-5">
+                    <InitiativeLink id={r.initiative.id} name={r.initiative.name} />
+                  </TableCell>
+                  <TableCell>{r.portcoName}</TableCell>
+                  <TableCell className="whitespace-normal text-muted-foreground">
+                    {r.initiative.decision_signed ? r.initiative.managerial_decision : "Aucune décision signée"}
+                  </TableCell>
+                  <TableCell className="pr-5 text-right">{hours(r.ai?.hours_saved_yr ?? 0)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell className="pl-5" colSpan={3}>
+                  Total
+                </TableCell>
+                <TableCell className="pr-5 text-right">{hours(t.hoursWithoutPnl)}</TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </Section>
       </div>
     </>
   );
 }
 
-function Field({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function InitiativeLink({ id, name }: { id: string; name: string }) {
   return (
-    <div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={strong ? "font-semibold text-good-text" : undefined}>{value}</div>
-    </div>
+    <Link href={`/initiatives/${id}`} className="font-medium text-accent hover:underline">
+      {name}
+      <span className="ml-1.5 text-xs font-normal text-subtle">{id}</span>
+    </Link>
   );
 }

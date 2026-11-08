@@ -1,72 +1,37 @@
 @import "tailwindcss";
 
-/* Jetons de couleur (palette de référence dataviz). Clair par défaut, sombre
-   sélectionné à la main (pas une inversion automatique). */
+/* Thème institutionnel : fond clair, encre bleu marine, une seule couleur d'accent.
+   Palette des graphiques validée (scripts dataviz) : marine, or, vert, avec
+   étiquettes directes ou légende (secondary encoding). */
 :root {
   color-scheme: light;
-  --background: #f9f9f7;
-  --surface: #fcfcfb;
-  --surface-2: #f3f2ee;
-  --foreground: #0b0b0b;
-  --muted-foreground: #52514e;
-  --subtle: #898781;
-  --border: rgba(11, 11, 11, 0.1);
-  --grid: #e1e0d9;
-  --axis: #c3c2b7;
-  --primary: #2a78d6;
+  --background: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --foreground: #0f1b2d;
+  --muted-foreground: #4a5568;
+  --subtle: #7d8797;
+  --border: #dde2e9;
+  --rule: #0f1b2d;
+  --grid: #e6e9ee;
+  --axis: #c5ccd6;
+  --primary: #13294b;
   --primary-foreground: #ffffff;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --neutral-bar: #898781;
-  --diverging-pos: #2a78d6;
-  --diverging-neg: #e34948;
-  --good: #0ca30c;
-  --good-text: #006300;
-  --warning: #fab219;
-  --serious: #ec835a;
-  --critical: #d03b3b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    color-scheme: dark;
-    --background: #0d0d0d;
-    --surface: #1a1a19;
-    --surface-2: #232321;
-    --foreground: #f0efec;
-    --muted-foreground: #c3c2b7;
-    --subtle: #898781;
-    --border: rgba(255, 255, 255, 0.1);
-    --grid: #2c2c2a;
-    --axis: #383835;
-    --primary: #3987e5;
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --diverging-pos: #3987e5;
-    --diverging-neg: #e66767;
-    --good-text: #0ca30c;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0d0d0d;
-  --surface: #1a1a19;
-  --surface-2: #232321;
-  --foreground: #f0efec;
-  --muted-foreground: #c3c2b7;
-  --subtle: #898781;
-  --border: rgba(255, 255, 255, 0.1);
-  --grid: #2c2c2a;
-  --axis: #383835;
-  --primary: #3987e5;
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --diverging-pos: #3987e5;
-  --diverging-neg: #e66767;
-  --good-text: #0ca30c;
+  --accent: #1d4f91;
+  --series-1: #1d4f91;
+  --series-2: #b7832f;
+  --series-3: #2e8a5e;
+  --proof-1: #1d4f91; /* prouvé */
+  --proof-2: #9fb6d6; /* en prévision, non prouvé */
+  --proof-3: #e4e9f0; /* cible non couverte */
+  --neutral-bar: #8a94a6;
+  --diverging-pos: #1d4f91;
+  --diverging-neg: #b4443a;
+  --good: #2e8a5e;
+  --good-text: #1f6b47;
+  --warning: #c9922e;
+  --serious: #c9692e;
+  --critical: #b4443a;
 }
 
 @theme inline {
@@ -77,22 +42,53 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-rule: var(--rule);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
   --color-good: var(--good);
   --color-good-text: var(--good-text);
   --color-warning: var(--warning);
   --color-serious: var(--serious);
   --color-critical: var(--critical);
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+}
+
+/* Barre latérale bleu marine : mêmes jetons, valeurs inversées */
+.sidebar {
+  --foreground: #ffffff;
+  --muted-foreground: rgba(255, 255, 255, 0.78);
+  --subtle: rgba(255, 255, 255, 0.55);
+  --surface: #1c3762;
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.18);
+  --background: #13294b;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
 }
 
-.tabular {
+.tabular,
+table {
   font-variant-numeric: tabular-nums;
+}
+
+/* Petites capitales des libellés de rapport */
+.label-caps {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  font-weight: 600;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
 }

@@ -12,6 +12,7 @@ export default async function ImportPage() {
   return (
     <>
       <PageHeader
+        kicker="Gouvernance"
         title="Import de reporting"
         subtitle="Charger le reporting mensuel d'une participation : contrôle qualité, aperçu des changements, puis intégration."
       />

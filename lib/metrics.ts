@@ -227,6 +227,8 @@ export type AiTotals = {
   noBaseline: number;
   unsignedDecision: number;
   provenToRecurringCost: number | null; // EBITDA prouvé / dépense récurrente
+  provenRecurringCost: number; // coût récurrent des seules initiatives prouvées
+  portcoCount: number; // participations ayant au moins une initiative IA
 };
 
 export type AiRow = { initiative: Initiative; ai: AiInitiative; portco: Portco; evidence?: L5Evidence };
@@ -247,6 +249,8 @@ export function aiTotals(rows: AiRow[]): AiTotals {
     noBaseline: rows.filter((r) => r.ai.measurement_status === "no_baseline").length,
     unsignedDecision: rows.filter((r) => !r.initiative.decision_signed).length,
     provenToRecurringCost: recurringCost > 0 ? proven / recurringCost : null,
+    provenRecurringCost: sum((r) => (isProven(r.initiative, r.portco, r.evidence) ? aiRecurringCost(r.ai) : 0)),
+    portcoCount: new Set(rows.map((r) => r.portco.id)).size,
   };
 }
 
@@ -563,4 +567,73 @@ export function ebitdaIdentityGap(grossMargin: number, opex: number, ebitda: num
 /** Écart relatif réel / budget (0,1 = 10 % au-dessus), null si budget nul. */
 export function varianceVsBudget(actual: number, budget: number): number | null {
   return budget !== 0 ? (actual - budget) / Math.abs(budget) : null;
+}
+
+// ------------------------------------------------------ Lecture « comité »
+
+export type ProofSplit = {
+  target: number; // objectif EBITDA (k€)
+  proven: number; // prouvé L5
+  forecastNotProven: number; // en prévision, pas encore prouvé
+  notCovered: number; // objectif sans prévision en face
+  provenShare: number | null; // part de l'objectif déjà prouvée
+};
+
+/** Décompose l'objectif EBITDA en prouvé / prévision non prouvée / non couvert. */
+export function proofSplit(t: { targetEbitda: number; forecastEbitda: number; provenEbitda: number }): ProofSplit {
+  const proven = t.provenEbitda;
+  const forecastNotProven = Math.max(0, t.forecastEbitda - proven);
+  const notCovered = Math.max(0, t.targetEbitda - proven - forecastNotProven);
+  return {
+    target: t.targetEbitda,
+    proven,
+    forecastNotProven,
+    notCovered,
+    provenShare: t.targetEbitda > 0 ? proven / t.targetEbitda : null,
+  };
+}
+
+/** Part d'une valeur dans un total (0-1), pour les barres proportionnelles. */
+export function share(part: number, total: number): number {
+  return total > 0 ? Math.max(0, Math.min(1, part / total)) : 0;
+}
+
+/**
+ * Prochaine étape pour transformer une initiative en EBITDA prouvé.
+ * Ordre : piste d'audit, baseline, décision managériale, mesure contre témoin,
+ * conditions du stade suivant, validation DAF.
+ */
+export function nextStep(
+  initiative: Initiative,
+  portco: Portco,
+  ai: AiInitiative | null,
+  evidence: L5Evidence | null,
+  exitDate: string | null,
+): string {
+  if (evidence && evidence.applicable && !evidence.conforming) return "Régulariser la piste d'audit de la validation";
+  if (initiative.stage === "L5") return "Aucune : impact prouvé";
+  if (exitDate) return "Participation cédée";
+  if ((ai && ai.measurement_status === "no_baseline") || initiative.kpi_baseline === null) return "Mesurer la situation de départ (baseline)";
+  if (!initiative.decision_signed) return "Faire signer la décision managériale";
+  if (ai && ai.measurement_status !== "measured") return "Mesurer l'effet contre un groupe témoin";
+  const idx = STAGES.indexOf(initiative.stage);
+  if (idx < 4) {
+    const next = STAGES[idx + 1];
+    const check = stageTransitionCheck(initiative, next, exitDate);
+    return check.allowed ? `Passer en ${next}` : check.reasons[0];
+  }
+  return `Validation de l'impact par le DAF (${portco.cfo})`;
+}
+
+/** Borne d'échelle arrondie à l'entier supérieur (barres de MOIC, etc.). */
+export function scaleMax(values: number[], floor = 1): number {
+  return Math.max(floor, Math.ceil(Math.max(0, ...values)));
+}
+
+/** Totaux de l'entonnoir (toutes initiatives). */
+export function funnelTotals(buckets: StageBucket[]): Omit<StageBucket, "stage"> {
+  return buckets.reduce(
+    (t, b) => ({ count: t.count + b.count, target: t.target + b.target, forecast: t.forecast + b.forecast, proven: t.proven + b.proven }),
+    { count: 0, target: 0, forecast: 0, proven: 0 },
+  );
 }

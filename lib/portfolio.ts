@@ -13,6 +13,8 @@ import {
   exitDateOf as exitDateOfValuations,
   kpiProgress,
   l5Evidence,
+  nextStep,
+  proofSplit,
   quarantinedEbitda,
   monthlySeries,
   pilotVsControl,
@@ -68,6 +70,7 @@ export type InitiativeRow = {
   recurringCost: number | null;
   adoption: number | null;
   evidence: L5Evidence;
+  nextStep: string;
 };
 
 function exitDateOf(data: Dataset, portcoId: string): string | null {
@@ -87,6 +90,7 @@ function toRow(data: Dataset, initiative: Initiative, portco: Portco, ai: AiInit
     recurringCost: ai ? aiRecurringCost(ai) : null,
     adoption: ai ? adoptionRate(ai) : null,
     evidence,
+    nextStep: nextStep(initiative, portco, ai, evidence, exitDateOf(data, portco.id)),
   };
 }
 
@@ -127,8 +131,10 @@ export function getAiOverview() {
   const data = loadDataset();
   const rows = buildAiRows(data);
   const portcoOf = (i: Initiative) => data.portcos.find((p) => p.id === i.portco_id)!;
+  const totals = aiTotals(rows);
   return {
-    totals: aiTotals(rows),
+    totals,
+    split: proofSplit(totals),
     funnel: stageFunnel(rows),
     funnelAll: stageFunnel(
       data.initiatives.map((i) => {

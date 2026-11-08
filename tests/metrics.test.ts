@@ -157,3 +157,30 @@ describe("arbitrage : piste d'audit non conforme", () => {
     expect(l5.proven).toBe(980 + 650 + 1100 + 450 + 420 + 3200 + 620);
   });
 });
+
+describe("lecture comité", () => {
+  it("décompose l'objectif IA : prouvé + prévision non prouvée + non couvert = cible", async () => {
+    const { proofSplit } = await import("@/lib/metrics");
+    const s = proofSplit({ targetEbitda: 7210, forecastEbitda: 4930, provenEbitda: 1070 });
+    expect(s.proven + s.forecastNotProven + s.notCovered).toBe(7210);
+    expect(s.forecastNotProven).toBe(3860);
+    expect(s.provenShare).toBeCloseTo(1070 / 7210, 10);
+  });
+
+  it("prochaine étape par initiative IA", async () => {
+    const { nextStep, exitDateOf, l5Evidence } = await import("@/lib/metrics");
+    const step = (id: string) => {
+      const i = data.initiatives.find((x) => x.id === id)!;
+      const p = data.portcos.find((x) => x.id === i.portco_id)!;
+      const ai = data.aiInitiatives.find((a) => a.initiative_id === id) ?? null;
+      const exit = exitDateOf(data.valuations, p.id);
+      return nextStep(i, p, ai, l5Evidence(i, p, data.auditLog, exit), exit);
+    };
+    expect(step("I02")).toBe("Aucune : impact prouvé");
+    expect(step("I15")).toBe("Mesurer la situation de départ (baseline)");
+    expect(step("I08")).toBe("Faire signer la décision managériale");
+    expect(step("I03")).toBe("Mesurer l'effet contre un groupe témoin");
+    expect(step("I05")).toBe("Validation de l'impact par le DAF (Sophie Laurent)");
+    expect(step("I24")).toBe("Régulariser la piste d'audit de la validation");
+  });
+});

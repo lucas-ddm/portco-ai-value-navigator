@@ -9,10 +9,10 @@ async function actAs(page: Page, name: string) {
 
 test("les pages principales s'affichent", async ({ page }) => {
   for (const [path, title] of [
-    ["/", "Vue fonds"],
+    ["/", "Horizon Capital III"],
     ["/participations/BAT", "Bativia Services"],
-    ["/registre", "Registre des initiatives"],
-    ["/ia", "Preuve de l'impact P&L de l'IA"],
+    ["/registre", "Plan de création de valeur"],
+    ["/ia", "Preuve de l'impact IA"],
     ["/journal", "Journal d'audit"],
     ["/synthese", "Synthèse pour le comité"],
     ["/import", "Import de reporting"],

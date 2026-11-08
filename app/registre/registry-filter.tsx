@@ -19,10 +19,10 @@ export function RegistryFilter({ rows, portcos }: { rows: InitiativeRow[]; portc
       ),
     [rows, portco, stage, aiOnly],
   );
-  const select = "h-8 rounded-md border border-border bg-surface px-2 text-sm";
+  const select = "h-8 rounded-sm border border-border bg-surface px-2 text-sm";
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-2 px-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-2/60 px-5 py-2.5">
         <select className={select} value={portco} onChange={(e) => setPortco(e.target.value)} aria-label="Participation">
           <option value="">Toutes les participations</option>
           {portcos.map((p) => (
@@ -43,7 +43,7 @@ export function RegistryFilter({ rows, portcos }: { rows: InitiativeRow[]; portc
           type="button"
           onClick={() => setAiOnly((v) => !v)}
           aria-pressed={aiOnly}
-          className={cn(select, "px-3", aiOnly && "border-primary bg-primary/10 text-primary")}
+          className={cn(select, "px-3", aiOnly && "border-accent bg-accent text-white")}
         >
           IA uniquement
         </button>

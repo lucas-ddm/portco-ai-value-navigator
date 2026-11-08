@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { EvidenceBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { Stat } from "@/components/stat";
+import { KpiStrip, Stat } from "@/components/stat";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,15 +16,16 @@ export default async function JournalPage() {
   return (
     <>
       <PageHeader
+        kicker="Gouvernance"
         title="Journal d'audit"
         subtitle="Qui a créé ou validé quoi, et quand. Chaque validation L5 est contrôlée contre le registre."
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+      <KpiStrip className="mb-6">
         <Stat label="Entrées au journal" value={`${j.entries.length}`} />
         <Stat tone="proven" label="Validations L5 conformes" value={`${j.conforming} / ${j.validations}`} />
         <Stat label="Anomalies" value={`${j.anomalies.length}`} hint={j.anomalies.map((a) => a.initiative.id).join(", ") || "Aucune"} />
-      </div>
+      </KpiStrip>
 
       {j.anomalies.length ? (
         <Card className="mb-6 border-critical/50">

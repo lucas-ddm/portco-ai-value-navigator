@@ -9,21 +9,21 @@ export function Table({ className, ...props }: React.ComponentProps<"table">) {
   );
 }
 export function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead className={cn("[&_tr]:border-b [&_tr]:border-border", className)} {...props} />;
+  return <thead className={cn("[&_tr]:border-b [&_tr]:border-rule/70", className)} {...props} />;
 }
 export function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return <tbody className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
 }
 export function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
-  return <tfoot className={cn("border-t border-border bg-surface-2 font-medium", className)} {...props} />;
+  return <tfoot className={cn("border-t-2 border-rule/70 bg-surface-2 font-semibold", className)} {...props} />;
 }
 export function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return <tr className={cn("border-b border-border transition-colors hover:bg-surface-2/60", className)} {...props} />;
+  return <tr className={cn("border-b border-border transition-colors hover:bg-surface-2/70", className)} {...props} />;
 }
 export function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
-      className={cn("h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium text-muted-foreground", className)}
+      className={cn("h-9 whitespace-nowrap px-3 text-left align-bottom text-[10.5px] font-semibold uppercase tracking-wider text-subtle", className)}
       {...props}
     />
   );

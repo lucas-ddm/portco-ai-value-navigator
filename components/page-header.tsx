@@ -1,11 +1,28 @@
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: React.ReactNode; children?: React.ReactNode }) {
+/** En-tête de page : rubrique, titre, message clé (la conclusion, en une phrase). */
+export function PageHeader({
+  title,
+  kicker,
+  subtitle,
+  message,
+  children,
+}: {
+  title: string;
+  kicker?: string;
+  subtitle?: React.ReactNode;
+  message?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+    <header className="mb-6 border-b-2 border-rule pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          {kicker ? <div className="label-caps mb-1">{kicker}</div> : null}
+          <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-primary">{title}</h1>
+          {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+        </div>
+        {children}
       </div>
-      {children}
-    </div>
+      {message ? <p className="mt-3 max-w-4xl text-[15px] leading-relaxed text-foreground">{message}</p> : null}
+    </header>
   );
 }

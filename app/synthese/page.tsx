@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Download } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Stat } from "@/components/stat";
+import { KpiStrip, Stat } from "@/components/stat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EVIDENCE_LABEL, STAGE_LABEL, date, hours, meur, multiple, pct } from "@/lib/format";
@@ -21,6 +21,7 @@ export default async function SynthesePage() {
   return (
     <div className="space-y-6 print:space-y-4 print:text-[12px]">
       <PageHeader
+        kicker="Gouvernance"
         title="Synthèse pour le comité"
         subtitle={`${fund.name} · valorisation au ${date(fund.as_of_date)} · montants en M€`}
       >
@@ -44,14 +45,14 @@ export default async function SynthesePage() {
 
       <section>
         <h2 className="mb-2 text-sm font-semibold">1. Performance du fonds</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+        <KpiStrip>
           <Stat label="Investi" value={meur(t.invested)} />
           <Stat label="Valeur résiduelle" value={meur(t.value)} />
           <Stat label="Distribué" value={meur(t.distributed)} />
           <Stat label="MOIC brut" value={multiple(t.moic)} />
           <Stat label="TRI brut" value={pct(t.irr)} />
           <Stat label="DPI" value={multiple(t.dpi)} />
-        </div>
+        </KpiStrip>
         <Card className="mt-3">
           <CardContent className="px-2">
             <Table className="tabular">
@@ -94,12 +95,12 @@ export default async function SynthesePage() {
 
       <section className="print:break-before-page">
         <h2 className="mb-2 text-sm font-semibold">2. Preuve de l&apos;impact P&amp;L de l&apos;IA</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <KpiStrip>
           <Stat tone="proven" label="EBITDA IA prouvé (L5, DAF, audit conforme)" value={meur(ai.provenEbitda)} />
           <Stat label="EBITDA IA en prévision (non prouvé)" value={meur(ai.forecastEbitda)} />
           <Stat label="Dépense IA récurrente" value={`${meur(ai.recurringCost)} / an`} />
           <Stat tone="activity" label="Heures déclarées sans conversion P&L" value={hours(ai.hoursWithoutPnl)} hint="Activité, pas un gain P&L" />
-        </div>
+        </KpiStrip>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <Card>
             <CardHeader>

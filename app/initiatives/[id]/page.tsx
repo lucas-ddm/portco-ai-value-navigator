@@ -5,7 +5,7 @@ import { CheckCircle2, Circle, ShieldCheck, Sparkles } from "lucide-react";
 import { PilotChart } from "@/components/charts/charts";
 import { AlertBadges, EvidenceBadge, StageBadge, StatusBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { Stat } from "@/components/stat";
+import { KpiStrip, Stat } from "@/components/stat";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -47,7 +47,22 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
   return (
     <>
       <PageHeader
-        title={`${i.id} · ${i.name}`}
+        kicker={`${i.is_ai ? "Initiative IA" : "Initiative"} · ${i.id}`}
+        title={i.name}
+        message={
+          <>
+            {d.proven ? (
+              <>
+                Impact prouvé : <strong>{meur(d.proven)}</strong> d&apos;EBITDA, validé par {i.validated_by} (DAF).{" "}
+              </>
+            ) : (
+              <>
+                Prévision : <strong>{meur(i.ebitda_forecast_keur)}</strong> d&apos;EBITDA, non prouvée.{" "}
+              </>
+            )}
+            Prochaine étape : <strong>{d.nextStep}</strong>.
+          </>
+        }
         subtitle={
           <>
             <Link href={`/participations/${portco.id}`} className="hover:underline">
@@ -68,6 +83,19 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
         </div>
       </PageHeader>
 
+
+
+      <KpiStrip className="mb-6">
+        <Stat
+          tone={d.proven ? "proven" : undefined}
+          label="EBITDA prouvé (L5, validé DAF)"
+          value={d.proven ? meur(d.proven) : "–"}
+          hint={d.quarantined ? `${meur(d.quarantined)} validés mais écartés : piste d'audit non conforme` : undefined}
+        />
+        <Stat label="EBITDA en prévision (non prouvé)" value={meur(i.ebitda_forecast_keur)} />
+        <Stat label="EBITDA cible" value={meur(i.ebitda_target_keur)} />
+        <Stat label="Impact cash" value={meur(i.cash_impact_keur)} />
+      </KpiStrip>
       <Card className="mb-6">
         <CardContent>
           <ol className="grid grid-cols-6 gap-1" aria-label="Échelle de preuve">
@@ -81,41 +109,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle>Faire avancer l&apos;initiative</CardTitle>
-          <CardDescription>
-            Vous agissez en tant que <strong>{actor.name}</strong>. Chaque action est inscrite au journal d&apos;audit.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <InitiativeActions
-            initiative={i}
-            cfo={portco.cfo}
-            actorName={actor.name}
-            frozen={d.exitDate !== null}
-            version={d.trail.length}
-            next={nextStage ? { stage: nextStage, requirement: STAGE_REQUIREMENT[nextStage], check: stageTransitionCheck(i, nextStage, d.exitDate) } : null}
-            prev={prevStage ? { stage: prevStage, check: stageTransitionCheck(i, prevStage, d.exitDate) } : null}
-            validate={validateL5Check(i, portco, actor.name, 1, ai, d.exitDate)}
-            revoke={revokeL5Check(i, portco, actor.name)}
-          />
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
-          tone={d.proven ? "proven" : undefined}
-          label="EBITDA prouvé (L5, validé DAF)"
-          value={d.proven ? meur(d.proven) : "–"}
-          hint={d.quarantined ? `${meur(d.quarantined)} validés mais écartés : piste d'audit non conforme` : undefined}
-        />
-        <Stat label="EBITDA en prévision (non prouvé)" value={meur(i.ebitda_forecast_keur)} />
-        <Stat label="EBITDA cible" value={meur(i.ebitda_target_keur)} />
-        <Stat label="Impact cash" value={meur(i.cash_impact_keur)} />
-      </div>
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-[repeat(2,minmax(0,1fr))]">
+      <div className="grid gap-6 xl:grid-cols-[repeat(2,minmax(0,1fr))]">
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>
@@ -237,6 +231,27 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
           </Card>
         </div>
       </div>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Faire avancer l&apos;initiative</CardTitle>
+          <CardDescription>
+            Vous agissez en tant que <strong>{actor.name}</strong>. Chaque action est inscrite au journal d&apos;audit.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <InitiativeActions
+            initiative={i}
+            cfo={portco.cfo}
+            actorName={actor.name}
+            frozen={d.exitDate !== null}
+            version={d.trail.length}
+            next={nextStage ? { stage: nextStage, requirement: STAGE_REQUIREMENT[nextStage], check: stageTransitionCheck(i, nextStage, d.exitDate) } : null}
+            prev={prevStage ? { stage: prevStage, check: stageTransitionCheck(i, prevStage, d.exitDate) } : null}
+            validate={validateL5Check(i, portco, actor.name, 1, ai, d.exitDate)}
+            revoke={revokeL5Check(i, portco, actor.name)}
+          />
+        </CardContent>
+      </Card>
     </>
   );
 }
