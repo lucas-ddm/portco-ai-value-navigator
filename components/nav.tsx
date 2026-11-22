@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Building2, FileText, FileUp, LayoutDashboard, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
+import { Bot, Building2, Crosshair, FileText, FileUp, LayoutDashboard, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -11,6 +11,10 @@ const GROUPS = [
       { href: "/", label: "Vue fonds", icon: LayoutDashboard },
       { href: "/participations", label: "Participations", icon: Building2 },
     ],
+  },
+  {
+    title: "Origination",
+    links: [{ href: "/sourcing", label: "Sourcing de cibles", icon: Crosshair }],
   },
   {
     title: "Création de valeur",

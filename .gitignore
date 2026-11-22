@@ -43,6 +43,7 @@ next-env.d.ts
 
 # base de travail (saisies locales)
 /data/navigator.db*
+/data/sourcing.db*
 
 # tests de bout en bout
 /test-results/

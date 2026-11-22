@@ -7,7 +7,7 @@ export function PageHeader({
   children,
 }: {
   title: string;
-  kicker?: string;
+  kicker?: React.ReactNode;
   subtitle?: React.ReactNode;
   message?: React.ReactNode;
   children?: React.ReactNode;

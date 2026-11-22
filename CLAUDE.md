@@ -12,6 +12,8 @@ better-sqlite3, SDK Anthropic. Interface en français.
   lib/metrics.ts, en fonctions pures, testées.
 - Les tests reproduisent exactement data/checks_output.txt
   (MOIC, TRI, pont de valeur par participation, totaux IA).
+- Module Sourcing : les calculs de scoring sont dans lib/sourcing/scoring.ts,
+  fonctions pures testées ; Claude ne rédige que la prose des fiches et lettres.
 - Seul le stade L5 (validé par le DAF) compte comme EBITDA prouvé.
 - Les heures gagnées sont une métrique d'activité, jamais un gain P&L.
 - Montants stockés en k€, affichés en M€ avec une décimale.

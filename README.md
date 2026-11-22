@@ -27,6 +27,9 @@ Première exécution des tests navigateur en local : `npx playwright install chr
 | `/journal` | Journal d'audit complet ; chaque validation L5 est contrôlée (signée par le DAF, même montant, avant cession) |
 | `/synthese` | Synthèse pour le comité, imprimable en PDF ; exports CSV (participations, registre, journal) |
 | `/import` | Import du reporting mensuel d'une participation (CSV) : contrôles qualité, aperçu des changements, intégration journalisée ; modèle pré-rempli téléchargeable |
+| `/sourcing` | Origination : thèses d'investissement (niches NAF, effectif, régions, bande de CA) |
+| `/sourcing/[thèse]` | Univers importé des registres publics français, classé (taille & rentabilité, dynamique, transmission), alertes BODACC, vues prioritaires / transmission / en suivi |
+| `/sourcing/[thèse]/[siren]` | Fiche cible : notes détaillées, comptes publiés, dirigeants (y compris derrière la holding), annonces BODACC, suivi, fiche comité et lettre d'approche rédigées par Claude |
 | `/assistant` | Chat Claude avec outils : le modèle cite les résultats des fonctions de calcul, il ne calcule rien. Sans clé API, réponses automatiques construites sur les mêmes outils |
 
 ## Saisie
@@ -60,6 +63,14 @@ Sur Vercel, la base de travail vit dans `/tmp` : les saisies sont propres à cha
 - `lib/chat-tools.ts` : outils du chat (`get_fund_overview`, `get_value_bridge`, `list_initiatives`, `get_ai_overview`, `get_pilot_vs_control`, `get_audit_trail`). Chaque montant est renvoyé en k€ et déjà formaté en M€.
 - `app/api/chat/route.ts` : boucle d'appels d'outils avec le SDK Anthropic (`claude-opus-5-5`, effort `low`, repli serveur en cas de refus activé).
 - `lib/checks-report.ts` + `tests/metrics.test.ts` : régénère la sortie de `data/checks.py` et la compare **au caractère près** à `data/checks_output.txt`.
+
+### Module Sourcing (marché français, données réelles)
+
+- `lib/sourcing/registre.ts` : clients de l'[API Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr) (Sirene + RNE + comptes publiés, sans clé, ≤ 7 req/s) et du BODACC (open data DILA), normalisation en k€. Les holdings présidant une cible sont interrogées pour remonter au dirigeant personne physique.
+- `lib/sourcing/scoring.ts` : **tous les calculs du sourcing**, fonctions pures testées (`tests/sourcing.test.ts`). Note globale = 30 % taille & rentabilité + 30 % dynamique (TCAM du CA) + 40 % transmission (âge du dirigeant exécutif le plus âgé, ancienneté, actionnariat), renormalisée sur les composantes disponibles. Exclusion si procédure collective publiée depuis moins de 5 ans.
+- `lib/sourcing/brief.ts` : fiche comité et lettre d'approche. Les faits sont formatés de façon déterministe ; Claude rédige la prose sans produire de chiffre. Sans clé API : gabarit. Pas de lettre pour une entreprise opposée à la prospection commerciale (Sirene).
+- `lib/sourcing/store.ts` : base `data/sourcing.db` (non versionnée, créée au premier accès avec une thèse d'exemple). L'API ne publie que le dernier exercice : l'historique de CA, donc la note de dynamique, se constitue au fil des imports.
+- Derrière un proxy d'entreprise (`HTTPS_PROXY`), les appels passent par `undici` avec `EnvHttpProxyAgent`.
 
 ## Règles appliquées
 
