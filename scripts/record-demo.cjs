@@ -3,6 +3,7 @@
 //   node scripts/record-demo.cjs <dossier de sortie>
 //   ffmpeg -i <dossier>/*.webm -c:v libx264 -pix_fmt yuv420p -movflags +faststart demo.mp4
 // Partir de données de démo fraîches (supprimer data/navigator.db avant de lancer le serveur).
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- script Node autonome
 const { chromium } = require('playwright');
 const BASE = 'http://localhost:3100';
 const OUT = process.argv[2];
