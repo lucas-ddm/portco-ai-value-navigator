@@ -15,7 +15,7 @@ export default async function JournalPage() {
   const j = getAuditJournal();
   return (
     <>
-      <PageHeader
+      <PageHeader en="Audit log: who created, changed or validated what, and when. Each CFO validation is checked against the register."
         kicker="Gouvernance"
         title="Journal d'audit"
         subtitle="Qui a créé, modifié ou validé quoi, et quand. Chaque validation d'impact par un DAF est contrôlée contre le registre."

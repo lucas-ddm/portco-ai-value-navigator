@@ -16,6 +16,7 @@ test("les pages principales s'affichent", async ({ page }) => {
     ["/journal", "Journal d'audit"],
     ["/synthese", "Synthèse pour le comité"],
     ["/import", "Import de reporting"],
+    ["/about", "Portco AI Value Navigator"],
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);

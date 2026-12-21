@@ -20,7 +20,7 @@ export default async function SynthesePage() {
 
   return (
     <div className="space-y-6 print:space-y-4 print:text-[12px]">
-      <PageHeader
+      <PageHeader en="Investment Committee summary, printable as PDF, with CSV exports."
         kicker="Gouvernance"
         title="Synthèse pour le comité"
         subtitle={`${fund.name} · valorisation au ${date(fund.as_of_date)} · montants en M€`}

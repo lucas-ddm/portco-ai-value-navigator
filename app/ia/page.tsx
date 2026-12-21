@@ -21,7 +21,7 @@ export default async function AiPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader en="AI impact proof: of the EBITDA that AI initiatives promise, how much has been measured and signed off by each company's CFO."
         kicker="Création de valeur"
         title="Preuve de l'impact IA"
         subtitle={`${t.count} initiatives IA dans ${t.portcoCount} participations · montants en M€ d'EBITDA annuel`}

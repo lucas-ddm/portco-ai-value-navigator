@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActorPanel } from "@/components/actor-panel";
+import { DemoBanner } from "@/components/demo-banner";
 import { Nav } from "@/components/nav";
 import { sourcingEnabled } from "@/lib/features";
 import { REFERENCE_DB_PATH, loadDataset } from "@/lib/db";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </aside>
           <main className="min-w-0 flex-1 px-4 py-8 md:px-10">
             <div className="mx-auto max-w-[1280px]">
+              <DemoBanner />
               <Suspense fallback={<p className="text-sm text-muted-foreground">Chargement…</p>}>{children}</Suspense>
             </div>
           </main>

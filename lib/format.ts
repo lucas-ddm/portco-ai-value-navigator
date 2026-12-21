@@ -124,3 +124,9 @@ export function dateTime(iso: string): string {
   const [d, t] = iso.split("T");
   return t ? `${date(d)} ${t.slice(0, 5)}` : date(d);
 }
+
+/** k€ -> "1.1 M€" (anglais : point décimal), pour la page de présentation. */
+export function meurEn(keur: number | null | undefined): string {
+  if (keur === null || keur === undefined || Number.isNaN(keur)) return "–";
+  return `${(keur / 1000).toFixed(1)} M€`;
+}

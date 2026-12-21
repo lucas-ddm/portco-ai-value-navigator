@@ -18,7 +18,7 @@ export default async function RegistryPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader en="Value creation plan: every initiative, where it stands on the six-step proof ladder, and what it still needs."
         kicker="Création de valeur"
         title="Plan de création de valeur"
         subtitle="Registre de toutes les initiatives des participations, IA et hors IA · montants en M€ d'EBITDA annuel"

@@ -28,7 +28,7 @@ export default async function PortcoPage({ params }: PageProps<"/participations/
 
   return (
     <>
-      <PageHeader
+      <PageHeader en="Portfolio company: value bridge from entry to today, monthly EBITDA versus budget, and its value creation plan."
         kicker={realized ? `Participation cédée le ${date(valuation.as_of_date)}` : "Participation"}
         title={portco.name}
         subtitle={`${portco.sector} · ${portco.hq_city} · CEO ${portco.ceo} · DAF ${portco.cfo} · associé(e) ${portco.deal_partner} · valorisée en VE / ${basisLabel}`}

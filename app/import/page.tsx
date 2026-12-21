@@ -11,7 +11,7 @@ export default async function ImportPage() {
   const active = portcos.filter((p) => p.status === "active").sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      <PageHeader
+      <PageHeader en="Monthly reporting import: data-quality checks and a preview of every change before anything is written."
         kicker="Gouvernance"
         title="Import de reporting"
         subtitle="Charger le reporting mensuel d'une participation : contrôle qualité, aperçu des changements, puis intégration."

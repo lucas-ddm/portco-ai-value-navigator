@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, Building2, Crosshair, FileText, FileUp, LayoutDashboard, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
+import { Bot, Building2, Languages, Crosshair, FileText, FileUp, LayoutDashboard, ListChecks, ScrollText, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const GROUPS = [
@@ -31,7 +31,13 @@ const GROUPS = [
       { href: "/import", label: "Import de reporting", icon: FileUp },
     ],
   },
-  { title: "Outils", links: [{ href: "/assistant", label: "Assistant", icon: Bot }] },
+  {
+    title: "Outils",
+    links: [
+      { href: "/assistant", label: "Assistant", icon: Bot },
+      { href: "/about", label: "About this demo (EN)", icon: Languages },
+    ],
+  },
 ];
 
 export function Nav({ showSourcing = false }: { showSourcing?: boolean }) {

@@ -4,12 +4,15 @@ export function PageHeader({
   kicker,
   subtitle,
   message,
+  en,
   children,
 }: {
   title: string;
   kicker?: React.ReactNode;
   subtitle?: React.ReactNode;
   message?: React.ReactNode;
+  /** Légende en anglais, une phrase. */
+  en?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -19,6 +22,11 @@ export function PageHeader({
           {kicker ? <div className="label-caps mb-1">{kicker}</div> : null}
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-primary">{title}</h1>
           {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+          {en ? (
+            <p className="mt-1 text-[13px] italic text-subtle" lang="en">
+              {en}
+            </p>
+          ) : null}
         </div>
         {children}
       </div>

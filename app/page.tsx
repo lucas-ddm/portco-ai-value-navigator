@@ -20,7 +20,7 @@ export default async function FundPage() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader en="Fund overview: returns by portfolio company, and how much of the EBITDA promised by AI has actually been validated."
         kicker="Portefeuille"
         title={fund.name.replace(" (fictif)", "")}
         subtitle={`Millésime ${fund.vintage} · taille ${meur(fund.size_keur)} · ${portcos.length} participations dont ${realized.length} cédée · valorisation au ${date(fund.as_of_date)}`}

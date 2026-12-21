@@ -10,7 +10,7 @@ export default async function ParticipationsPage() {
   const { portcos } = getFundOverview();
   return (
     <>
-      <PageHeader kicker="Portefeuille" title="Participations" subtitle="Choisissez une participation pour voir son pont de valeur et ses initiatives." />
+      <PageHeader en="Portfolio companies: pick one to see its value bridge and initiatives." kicker="Portefeuille" title="Participations" subtitle="Choisissez une participation pour voir son pont de valeur et ses initiatives." />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {portcos.map((p) => (
           <Link key={p.id} href={`/participations/${p.id}`} className="group">
