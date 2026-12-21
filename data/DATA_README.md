@@ -1,12 +1,12 @@
 # PortCo AI Value Navigator : données de démonstration
 
-Fonds fictif **Horizon Capital III** (millésime 2021, 380 M€) : 9 participations, dont une cédée. Montants en k€. Toutes les données sont inventées.
+Fonds fictif **Fonds Démo I** (millésime 2021, 380 M€) : 9 participations, dont une cédée. Montants en k€. Toutes les données sont inventées.
 
 ## Fichiers
 
 - `schema.sql` : le modèle de données (SQLite et Postgres)
 - `generate_seed.py` : génère la base de façon reproductible (graine fixe)
-- `horizon_iii.db` : la base SQLite prête à l'emploi
+- `demo_fund.db` : la base SQLite prête à l'emploi
 - `csv.zip` : les mêmes tables en CSV
 - `checks.py` : calculs de référence (pont de valeur, MOIC, TRI) et contrôles de cohérence
 - `checks_output.txt` : la sortie des contrôles

@@ -1,6 +1,6 @@
-"""Génère le fonds fictif Horizon III : 9 participations, financiers mensuels,
+"""Génère le fonds fictif « Fonds Démo I » : 9 participations, financiers mensuels,
 flux du fonds, valorisations, registre d'initiatives (dont IA) et séries pilote/témoin.
-Montants en k€. Usage : python generate_seed.py  ->  horizon_iii.db + csv/
+Montants en k€. Usage : python generate_seed.py  ->  demo_fund.db + csv/
 """
 import sqlite3, csv, os, random, math
 from datetime import date
@@ -8,7 +8,7 @@ from datetime import date
 random.seed(42)
 AS_OF = "2026-09"
 AS_OF_DATE = "2026-09-30"
-OUT_DB = "horizon_iii.db"
+OUT_DB = "demo_fund.db"
 
 def months(start, end):
     y, m = map(int, start.split("-")); ey, em = map(int, end.split("-"))
@@ -162,7 +162,7 @@ for p in P:
                             recap=sum(r["amount"] for r in RECAPS if r["portco"]==p["id"]), own=p["own"])
 
 invested = -sum(c["amount"] for c in rows["fund_cashflows"] if c["amount"] < 0)
-rows["fund"].append(dict(id="HZ3", name="Horizon Capital III (fictif)", vintage=2021,
+rows["fund"].append(dict(id="DEMO1", name="Fonds Démo I (fictif)", vintage=2021,
                          size_keur=round(invested*1.15/10000)*10000, currency="EUR", as_of_date=AS_OF_DATE))
 
 # ---------------------------------------------------------------- registre d'initiatives
@@ -182,7 +182,7 @@ I = [
  ("I12","SHI","Module de planification prédictive (upsell)","topline",1,"revenue","revenue","CPO","2025-06","L4","on_track","Taux de souscription au module",0,0.20,0.11,1800,1100,None,0,"Prix indexé sur les économies d'intérim démontrées",1),
  ("I13","SHI","Ouverture Belgique","topline",0,"revenue","revenue","CEO","2025-01","L3","at_risk","ARR Belgique (k€)",0,2500,900,400,150,None,0,"Recrutement d'une équipe commerciale locale",1),
  ("I14","NOR","Prévision de la demande et réassort","cash",1,"working_capital","cash","Dir. supply chain","2026-03","L2","on_track","Jours de stock",42,35,41,300,300,None,6500,"Paramètres de stock de sécurité à valider",0),
- ("I15","NOR","Copilote de rédaction commerciale","digital",1,"opex","cost_avoided","Dir. commercial","2025-05","L2","at_risk","Heures gagnées / mois",0,1500,1300,0,0,None,0,"Aucune décision sur l'usage du temps libéré",0),
+ ("I15","NOR","Copilote de rédaction commerciale","digital",1,"opex","cost_avoided","Dir. commercial","2025-05","L1","at_risk","Heures gagnées / mois",0,1500,1300,0,0,None,0,"Aucune décision sur l'usage du temps libéré",0),
  ("I16","NOR","Massification des achats fournisseurs","operations",0,"gross_margin","cost_removed","Dir. achats","2023-06","L5","done","Remise arrière moyenne",0.031,0.036,0.035,700,650,620,0,"Référencement resserré",1),
  ("I17","OXA","Assistant d'admissions 24/7","topline",1,"revenue","revenue","Dir. admissions","2026-06","L1","on_track","Taux de transformation leads",None,None,None,0,0,None,0,"",0),
  ("I18","OXA","Ouverture de deux campus","topline",0,"revenue","revenue","CEO","2024-01","L4","at_risk","Étudiants inscrits",0,1200,780,2200,1400,None,0,"Baux signés",1),

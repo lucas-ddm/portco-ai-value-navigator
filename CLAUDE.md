@@ -1,7 +1,7 @@
 # PortCo AI Value Navigator
 
 Cockpit de création de valeur pour un fonds de PE, centré sur la preuve
-de l'impact P&L des initiatives IA. Données fictives : data/horizon_iii.db.
+de l'impact P&L des initiatives IA. Données fictives : data/demo_fund.db.
 
 ## Stack
 Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Recharts,

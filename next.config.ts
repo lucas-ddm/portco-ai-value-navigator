@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // Module natif : chargé tel quel côté serveur, pas embarqué dans le bundle.
   serverExternalPackages: ["better-sqlite3"],
   // La base de référence est lue à l'exécution (copiée dans /tmp sur Vercel).
-  outputFileTracingIncludes: { "/**": ["./data/horizon_iii.db"] },
+  outputFileTracingIncludes: { "/**": ["./data/demo_fund.db"] },
   turbopack: {
     rules: {
       "*.css": {

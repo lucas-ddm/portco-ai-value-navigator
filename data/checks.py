@@ -3,7 +3,7 @@ Pont de valeur par participation, MOIC, TRI (XIRR), vue fonds, vue IA."""
 import sqlite3
 from datetime import date
 
-con = sqlite3.connect("horizon_iii.db"); con.row_factory = sqlite3.Row
+con = sqlite3.connect("demo_fund.db"); con.row_factory = sqlite3.Row
 q = lambda s, *a: con.execute(s, a).fetchall()
 
 def d(s): y, m, dd = map(int, s.split("-")); return date(y, m, dd)

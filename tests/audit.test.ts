@@ -4,7 +4,7 @@ import { loadDataset } from "@/lib/db";
 import { l5Evidence, parseLoggedAmount } from "@/lib/metrics";
 import type { AuditLog } from "@/lib/types";
 
-const data = loadDataset(path.join(process.cwd(), "data", "horizon_iii.db"));
+const data = loadDataset(path.join(process.cwd(), "data", "demo_fund.db"));
 const get = (id: string) => {
   const initiative = data.initiatives.find((i) => i.id === id)!;
   const portco = data.portcos.find((p) => p.id === initiative.portco_id)!;

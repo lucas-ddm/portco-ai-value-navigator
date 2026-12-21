@@ -16,7 +16,7 @@ import {
 } from "@/lib/metrics";
 import type { Initiative, Portco } from "@/lib/types";
 
-const data = loadDataset(path.join(process.cwd(), "data", "horizon_iii.db"));
+const data = loadDataset(path.join(process.cwd(), "data", "demo_fund.db"));
 const expected = readFileSync(path.join(process.cwd(), "data", "checks_output.txt"), "utf8");
 const views = buildPortcoViews(data);
 const byId = (id: string) => views.find((v) => v.portco.id === id)!;

@@ -2,7 +2,7 @@
 // les calculs vivent dans lib/metrics.ts.
 //
 // Deux bases :
-// - data/horizon_iii.db : référence, jamais modifiée (tests, checks_output.txt) ;
+// - data/demo_fund.db : référence, jamais modifiée (tests, checks_output.txt) ;
 // - base de travail : copie de la référence, modifiée par la saisie dans l'app.
 //   data/navigator.db en local, /tmp/navigator.db sur Vercel (seul dossier inscriptible).
 import Database from "better-sqlite3";
@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Dataset } from "./types";
 
-export const REFERENCE_DB_PATH = path.join(process.cwd(), "data", "horizon_iii.db");
+export const REFERENCE_DB_PATH = path.join(process.cwd(), "data", "demo_fund.db");
 
 export const WORK_DB_PATH =
   process.env.NAVIGATOR_DB_PATH ??

@@ -1,4 +1,4 @@
-// Types des tables de data/horizon_iii.db (voir data/schema.sql).
+// Types des tables de data/demo_fund.db (voir data/schema.sql).
 // Tous les montants sont en k€.
 
 export type Fund = {

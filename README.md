@@ -1,6 +1,6 @@
 # PortCo AI Value Navigator
 
-Cockpit de création de valeur du fonds fictif **Horizon Capital III**, centré sur la preuve de l'impact P&L des initiatives IA.
+Cockpit de création de valeur du fonds fictif **Fonds Démo I**, centré sur la preuve de l'impact P&L des initiatives IA.
 Les données de démonstration sont dans `data/` (voir `data/DATA_README.md`).
 
 ## Démarrer
@@ -38,7 +38,7 @@ Le sélecteur « Vous agissez en tant que » (barre latérale) choisit l'utilisa
 
 Sur la fiche d'une initiative : passer d'un stade à l'autre (un cran à la fois, avec conditions), mettre à jour KPI et prévision, signer la décision managériale, et pour le DAF de la participation uniquement : valider en L5 ou révoquer. Le registre permet de créer une initiative. Chaque écriture est inscrite au journal d'audit.
 
-Les saisies vont dans une base de travail (`data/navigator.db`, copie de `data/horizon_iii.db` créée au premier lancement, ignorée par git). « Réinitialiser les données de démo » la remet à zéro. La base de référence n'est jamais modifiée.
+Les saisies vont dans une base de travail (`data/navigator.db`, copie de `data/demo_fund.db` créée au premier lancement, ignorée par git). « Réinitialiser les données de démo » la remet à zéro. La base de référence n'est jamais modifiée.
 
 ## Connexion
 
