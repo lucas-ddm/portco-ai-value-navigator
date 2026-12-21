@@ -16,6 +16,7 @@ import type {
   Stage,
   Valuation,
 } from "./types";
+import { STAGE_LABEL } from "./format";
 
 export const STAGES: Stage[] = ["L0", "L1", "L2", "L3", "L4", "L5"];
 
@@ -496,33 +497,39 @@ export type TransitionCheck = { allowed: boolean; reasons: string[] };
 
 /** Conditions pour atteindre chaque stade (hors L5, réservé à la validation DAF). */
 export const STAGE_REQUIREMENT: Record<Stage, string> = {
-  L0: "Idée enregistrée",
-  L1: "KPI et ligne P&L définis",
-  L2: "Baseline du KPI mesurée",
-  L3: "Cible EBITDA chiffrée",
-  L4: "Valeur actuelle du KPI et prévision EBITDA renseignées",
-  L5: "Validation par le DAF de la participation",
+  L0: "Idée enregistrée au registre",
+  L1: "Indicateur suivi et ligne du P&L visée définis",
+  L2: "Valeur de départ de l'indicateur mesurée",
+  L3: "Objectif d'EBITDA chiffré, test lancé",
+  L4: "Déployée : indicateur suivi, prévision d'EBITDA renseignée",
+  L5: "Impact mesuré (contre un groupe témoin pour l'IA) et validé par le DAF",
 };
 
 /**
  * Passage d'un stade à l'autre (L0 → L4, un cran à la fois, ou retour d'un cran).
  * L5 ne s'atteint que par validateL5Check ; on ne quitte L5 que par révocation.
  */
-export function stageTransitionCheck(initiative: Initiative, target: Stage, exitDate: string | null): TransitionCheck {
+export function stageTransitionCheck(
+  initiative: Initiative,
+  target: Stage,
+  exitDate: string | null,
+  ai: AiInitiative | null = null,
+): TransitionCheck {
   const reasons: string[] = [];
   const from = STAGES.indexOf(initiative.stage);
   const to = STAGES.indexOf(target);
   if (exitDate) reasons.push("Participation cédée : le registre est figé.");
-  if (target === "L5") reasons.push("Le stade L5 s'obtient uniquement par la validation du DAF.");
+  if (target === "L5") reasons.push("L'étape « Impact validé » s'obtient uniquement par la validation du DAF.");
   if (initiative.stage === "L5") reasons.push("Initiative validée : seul le DAF peut révoquer la validation.");
-  if (Math.abs(to - from) !== 1) reasons.push("On avance ou recule d'un seul stade à la fois.");
+  if (Math.abs(to - from) !== 1) reasons.push("On avance ou recule d'une seule étape à la fois.");
   if (to > from) {
-    if (to >= 1 && (!initiative.kpi_name || !initiative.pnl_line)) reasons.push("Définir le KPI et la ligne P&L.");
-    if (to >= 2 && initiative.kpi_baseline === null) reasons.push("Mesurer la baseline du KPI.");
+    if (to >= 1 && (!initiative.kpi_name || !initiative.pnl_line)) reasons.push("Définir l'indicateur suivi et la ligne du P&L visée.");
+    if (to >= 2 && initiative.kpi_baseline === null) reasons.push("Mesurer la valeur de départ de l'indicateur.");
+    if (to >= 2 && ai?.measurement_status === "no_baseline") reasons.push("Initiative IA : mesurer le point de départ.");
     if (to >= 3 && !(initiative.ebitda_target_keur ?? 0) && !(initiative.cash_impact_keur ?? 0))
-      reasons.push("Chiffrer la cible EBITDA (ou l'impact cash).");
+      reasons.push("Chiffrer l'objectif d'EBITDA (ou l'impact cash).");
     if (to >= 4 && (initiative.kpi_current === null || initiative.ebitda_forecast_keur === null))
-      reasons.push("Renseigner la valeur actuelle du KPI et la prévision EBITDA.");
+      reasons.push("Renseigner la valeur actuelle de l'indicateur et la prévision d'EBITDA.");
   }
   return { allowed: reasons.length === 0, reasons };
 }
@@ -542,10 +549,10 @@ export function validateL5Check(
 ): TransitionCheck {
   const reasons: string[] = [];
   if (actor !== portco.cfo) reasons.push(`Seul le DAF de ${portco.name} (${portco.cfo}) peut valider.`);
-  if (initiative.stage !== "L4") reasons.push("L'initiative doit être au stade L4 (mesurée).");
+  if (initiative.stage !== "L4") reasons.push("L'initiative doit être à l'étape « Déployée ».");
   if (!initiative.decision_signed) reasons.push("La décision managériale doit être signée.");
   if (!Number.isFinite(amountKeur) || amountKeur <= 0) reasons.push("Le montant validé doit être positif.");
-  if (ai && ai.measurement_status !== "measured") reasons.push("Initiative IA : l'impact doit être mesuré contre un témoin.");
+  if (ai && ai.measurement_status !== "measured") reasons.push("Initiative IA : l'effet doit être mesuré contre un groupe témoin.");
   if (exitDate) reasons.push("Participation cédée : plus de validation possible.");
   return { allowed: reasons.length === 0, reasons };
 }
@@ -611,16 +618,16 @@ export function nextStep(
   exitDate: string | null,
 ): string {
   if (evidence && evidence.applicable && !evidence.conforming) return "Régulariser la piste d'audit de la validation";
-  if (initiative.stage === "L5") return "Aucune : impact prouvé";
+  if (initiative.stage === "L5") return "Aucune : impact validé par le DAF";
   if (exitDate) return "Participation cédée";
-  if ((ai && ai.measurement_status === "no_baseline") || initiative.kpi_baseline === null) return "Mesurer la situation de départ (baseline)";
+  if ((ai && ai.measurement_status === "no_baseline") || initiative.kpi_baseline === null) return "Mesurer le point de départ";
   if (!initiative.decision_signed) return "Faire signer la décision managériale";
   if (ai && ai.measurement_status !== "measured") return "Mesurer l'effet contre un groupe témoin";
   const idx = STAGES.indexOf(initiative.stage);
   if (idx < 4) {
     const next = STAGES[idx + 1];
-    const check = stageTransitionCheck(initiative, next, exitDate);
-    return check.allowed ? `Passer en ${next}` : check.reasons[0];
+    const check = stageTransitionCheck(initiative, next, exitDate, ai);
+    return check.allowed ? `Passer à l'étape « ${STAGE_LABEL[next]} »` : check.reasons[0];
   }
   return `Validation de l'impact par le DAF (${portco.cfo})`;
 }
@@ -636,4 +643,18 @@ export function funnelTotals(buckets: StageBucket[]): Omit<StageBucket, "stage">
     (t, b) => ({ count: t.count + b.count, target: t.target + b.target, forecast: t.forecast + b.forecast, proven: t.proven + b.proven }),
     { count: 0, target: 0, forecast: 0, proven: 0 },
   );
+}
+
+/**
+ * Cohérence stade / mesure d'une initiative IA : pas de stade « Baseline » ou
+ * au-delà sans baseline, pas de L5 sans mesure contre témoin.
+ */
+export function stageMeasurementIssues(initiative: Initiative, ai: AiInitiative | null): string[] {
+  if (!ai) return [];
+  const issues: string[] = [];
+  const idx = STAGES.indexOf(initiative.stage);
+  if (idx >= 2 && ai.measurement_status === "no_baseline") issues.push(`${initiative.id} : stade ${initiative.stage} sans baseline`);
+  if (initiative.stage === "L5" && ai.measurement_status !== "measured")
+    issues.push(`${initiative.id} : impact validé sans mesure contre un groupe témoin`);
+  return issues;
 }

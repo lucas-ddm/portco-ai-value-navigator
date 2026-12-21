@@ -58,7 +58,7 @@ describe("cycle de vie", () => {
     expect(changeStage("Claire Moreau", id, "L2").ok).toBe(false); // pas de baseline
     expect(
       updateTracking("Claire Moreau", id, {
-        kpiBaseline: 0.12, kpiCurrent: null, kpiTarget: 0.13, ebitdaTarget: 300, ebitdaForecast: 0, status: "on_track",
+        kpiBaseline: 0.12, kpiCurrent: null, kpiTarget: 0.13, ebitdaTarget: 300, ebitdaForecast: 0, status: "on_track", measurementStatus: "baseline",
       }).ok,
     ).toBe(true);
     expect(changeStage("Claire Moreau", id, "L2").ok).toBe(true);
@@ -69,5 +69,14 @@ describe("cycle de vie", () => {
     expect(loadDataset().auditLog.filter((l) => l.entity_id === id).map((l) => l.action)).toEqual([
       "create", "stage_change", "tracking_update", "stage_change", "decision_signed",
     ]);
+  });
+});
+
+describe("garde-fou baseline IA", () => {
+  it("une initiative IA sans baseline mesurée ne peut pas passer en L2 (I15)", () => {
+    const r = changeStage("Claire Moreau", "I15", "L2");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("point de départ");
+    expect(initiative("I15").stage).toBe("L1");
   });
 });

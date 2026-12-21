@@ -10,12 +10,13 @@ import {
 } from "@/app/actions";
 import { ActionForm, Feedback, inputClass, labelClass } from "@/components/forms/feedback";
 import { Button } from "@/components/ui/button";
-import { STATUS_LABEL } from "@/lib/format";
+import { MEASUREMENT_LABEL, STAGE_LABEL, STATUS_LABEL } from "@/lib/format";
 import type { TransitionCheck } from "@/lib/metrics";
-import type { Initiative, Stage } from "@/lib/types";
+import type { AiInitiative, Initiative, Stage } from "@/lib/types";
 
 export type InitiativeActionsProps = {
   initiative: Initiative;
+  measurementStatus: AiInitiative["measurement_status"] | null; // null : initiative hors IA
   cfo: string;
   actorName: string;
   frozen: boolean;
@@ -47,14 +48,14 @@ export function InitiativeActions(p: InitiativeActionsProps) {
     <div className="space-y-6">
       {/* Stade */}
       <section className="space-y-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stade</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Étape</h4>
         <div className="flex flex-wrap gap-2">
           {p.prev ? (
             <ActionForm action={stageAction}>
               <input type="hidden" name="id" value={i.id} />
               <input type="hidden" name="target" value={p.prev.stage} />
               <Button type="submit" variant="outline" size="sm" disabled={stagePending || !p.prev.check.allowed}>
-                <ArrowLeft className="size-3.5" aria-hidden /> Revenir en {p.prev.stage}
+                <ArrowLeft className="size-3.5" aria-hidden /> Revenir à « {STAGE_LABEL[p.prev.stage]} »
               </Button>
             </ActionForm>
           ) : null}
@@ -63,17 +64,17 @@ export function InitiativeActions(p: InitiativeActionsProps) {
               <input type="hidden" name="id" value={i.id} />
               <input type="hidden" name="target" value={p.next.stage} />
               <Button type="submit" size="sm" disabled={stagePending || !p.next.check.allowed}>
-                Passer en {p.next.stage} <ArrowRight className="size-3.5" aria-hidden />
+                Passer à « {STAGE_LABEL[p.next.stage]} » <ArrowRight className="size-3.5" aria-hidden />
               </Button>
             </ActionForm>
           ) : null}
         </div>
         {i.stage === "L5" ? (
-          <p className="text-xs text-muted-foreground">Stade final atteint : impact validé par le DAF.</p>
+          <p className="text-xs text-muted-foreground">Dernière étape atteinte : impact validé par le DAF.</p>
         ) : null}
         {p.next ? (
           <p className="text-xs text-muted-foreground">
-            Condition pour {p.next.stage} : {p.next.requirement}.
+            Condition pour l&apos;étape « {STAGE_LABEL[p.next.stage]} » : {p.next.requirement}.
             {!p.next.check.allowed ? <span className="text-critical"> Manque : {p.next.check.reasons.join(" ")}</span> : null}
           </p>
         ) : null}
@@ -82,14 +83,14 @@ export function InitiativeActions(p: InitiativeActionsProps) {
 
       {/* Suivi */}
       <section className="space-y-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Suivi du KPI et de l&apos;EBITDA</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Suivi de l&apos;indicateur et de l&apos;EBITDA</h4>
         <ActionForm key={p.version} action={trackAction} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <input type="hidden" name="id" value={i.id} />
-          <Num name="kpiBaseline" label="KPI baseline" value={i.kpi_baseline} />
-          <Num name="kpiCurrent" label="KPI actuel" value={i.kpi_current} />
-          <Num name="kpiTarget" label="KPI cible" value={i.kpi_target} />
-          <Num name="ebitdaTarget" label="EBITDA cible (k€)" value={i.ebitda_target_keur} />
-          <Num name="ebitdaForecast" label="Prévision EBITDA (k€)" value={i.ebitda_forecast_keur} readOnly={i.stage === "L5"} />
+          <Num name="kpiBaseline" label="Indicateur : départ" value={i.kpi_baseline} />
+          <Num name="kpiCurrent" label="Indicateur : actuel" value={i.kpi_current} />
+          <Num name="kpiTarget" label="Indicateur : objectif" value={i.kpi_target} />
+          <Num name="ebitdaTarget" label="Objectif d'EBITDA (k€)" value={i.ebitda_target_keur} />
+          <Num name="ebitdaForecast" label="Prévision d'EBITDA (k€)" value={i.ebitda_forecast_keur} readOnly={i.stage === "L5"} />
           <label className={labelClass}>
             Statut
             <select name="status" defaultValue={i.status} className={inputClass}>
@@ -100,6 +101,18 @@ export function InitiativeActions(p: InitiativeActionsProps) {
               ))}
             </select>
           </label>
+          {p.measurementStatus ? (
+            <label className={labelClass}>
+              Mesure (IA)
+              <select name="measurementStatus" defaultValue={p.measurementStatus} className={inputClass}>
+                {Object.entries(MEASUREMENT_LABEL).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <div className="col-span-full flex items-center gap-3">
             <Button type="submit" variant="outline" size="sm" disabled={trackPending}>
               Enregistrer
@@ -135,14 +148,14 @@ export function InitiativeActions(p: InitiativeActionsProps) {
       {/* Validation DAF */}
       <section className="space-y-2 rounded-lg border border-border p-3">
         <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          <ShieldCheck className="size-3.5" aria-hidden /> Validation L5 · réservée à {p.cfo} (DAF)
+          <ShieldCheck className="size-3.5" aria-hidden /> Validation de l&apos;impact · réservée à {p.cfo} (DAF)
         </h4>
         {i.stage === "L5" ? (
           <ActionForm key={p.version} action={revokeAction} className="flex flex-col gap-2 sm:flex-row">
             <input type="hidden" name="id" value={i.id} />
-            <input name="reason" placeholder="Motif de la révocation" className={inputClass} aria-label="Motif" />
+            <input name="reason" placeholder="Motif du retrait de la validation" className={inputClass} aria-label="Motif" />
             <Button type="submit" variant="outline" size="sm" disabled={revokePending || !p.revoke.allowed}>
-              Révoquer la validation
+              Retirer la validation
             </Button>
           </ActionForm>
         ) : (
@@ -158,7 +171,7 @@ export function InitiativeActions(p: InitiativeActionsProps) {
               />
             </label>
             <Button type="submit" size="sm" disabled={validPending || !p.validate.allowed}>
-              Valider en L5
+              Valider l&apos;impact
             </Button>
           </ActionForm>
         )}

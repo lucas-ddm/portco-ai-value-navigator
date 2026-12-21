@@ -61,7 +61,7 @@ export function NewInitiative({ portcos }: { portcos: { id: string; name: string
           </select>
         </label>
         <label className={labelClass}>
-          KPI suivi
+          Indicateur suivi
           <input name="kpiName" className={inputClass} placeholder="Ex. : Taux de transformation" />
         </label>
         <label className="flex items-center gap-2 text-sm">
@@ -70,7 +70,7 @@ export function NewInitiative({ portcos }: { portcos: { id: string; name: string
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Button type="submit" size="sm" disabled={pending}>
-          Créer au stade L0
+          Créer l&apos;initiative
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
           Fermer

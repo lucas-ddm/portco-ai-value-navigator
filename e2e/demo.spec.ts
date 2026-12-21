@@ -27,15 +27,15 @@ test("les pages principales s'affichent", async ({ page }) => {
 
 test("validation L5 : refusée hors DAF, acceptée par le DAF et répercutée", async ({ page }) => {
   await page.goto("/initiatives/I05");
-  await expect(page.getByRole("button", { name: "Valider en L5" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Valider l'impact" })).toBeDisabled();
   await actAs(page, "Sophie Laurent");
   await page.locator("input[name=amount]").fill("900");
-  await page.getByRole("button", { name: "Valider en L5" }).click();
-  await expect(page.getByText("Impact EBITDA validé en L5.")).toBeVisible();
+  await page.getByRole("button", { name: "Valider l'impact" }).click();
+  await expect(page.getByText("Impact EBITDA validé par le DAF.")).toBeVisible();
   await page.goto("/ia");
   await expect(page.getByText("2,0 M€").first()).toBeVisible();
   await page.goto("/journal");
-  await expect(page.locator("tbody tr").first()).toContainText("Validation L5");
+  await expect(page.locator("tbody tr").first()).toContainText("Validation de l'impact (DAF)");
 });
 
 test("création d'une initiative, saisie conservée en cas d'erreur", async ({ page }) => {
@@ -45,7 +45,7 @@ test("création d'une initiative, saisie conservée en cas d'erreur", async ({ p
   await page.locator("select[name=portcoId]").selectOption("BAT");
   await page.locator("input[name=owner]").fill("Dir. commercial");
   await page.locator("input[name=isAi]").check();
-  await page.getByRole("button", { name: "Créer au stade L0" }).click();
+  await page.getByRole("button", { name: "Créer l'initiative" }).click();
   await expect(page.getByText(/Initiative I\d+ créée/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Tarification dynamique des devis/ })).toBeVisible();
 });
@@ -69,7 +69,7 @@ test("import d'un reporting : contrôle puis intégration", async ({ page }) => 
 
 test("exports et assistant sans clé", async ({ page, request }) => {
   const csv = await (await request.get("/api/export/initiatives")).text();
-  expect(csv.split("\r\n")[0]).toContain("Prouvé L5 (M€)");
+  expect(csv.split("\r\n")[0]).toContain("Prouvé, validé DAF (M€)");
   await page.goto("/assistant");
   await page.getByText("Combien d'EBITDA IA est réellement prouvé").click();
   await expect(page.getByText("Réponse automatique (mode sans clé API)")).toBeVisible();

@@ -158,7 +158,7 @@ export function FunnelChart({ buckets }: { buckets: StageBucket[] }) {
         <Legend wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }} />
         <Bar dataKey="target" name="EBITDA cible" fill="var(--series-1)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
         <Bar dataKey="forecast" name="EBITDA en prévision" fill="var(--series-2)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
-        <Bar dataKey="proven" name="EBITDA prouvé (L5)" fill="var(--series-3)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+        <Bar dataKey="proven" name="EBITDA prouvé (validé DAF)" fill="var(--series-3)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

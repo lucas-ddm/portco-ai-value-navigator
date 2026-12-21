@@ -18,12 +18,12 @@ export default async function JournalPage() {
       <PageHeader
         kicker="Gouvernance"
         title="Journal d'audit"
-        subtitle="Qui a créé ou validé quoi, et quand. Chaque validation L5 est contrôlée contre le registre."
+        subtitle="Qui a créé, modifié ou validé quoi, et quand. Chaque validation d'impact par un DAF est contrôlée contre le registre."
       />
 
       <KpiStrip className="mb-6">
         <Stat label="Entrées au journal" value={`${j.entries.length}`} />
-        <Stat tone="proven" label="Validations L5 conformes" value={`${j.conforming} / ${j.validations}`} />
+        <Stat tone="proven" label="Validations d'impact conformes" value={`${j.conforming} / ${j.validations}`} />
         <Stat label="Anomalies" value={`${j.anomalies.length}`} hint={j.anomalies.map((a) => a.initiative.id).join(", ") || "Aucune"} />
       </KpiStrip>
 
@@ -32,7 +32,7 @@ export default async function JournalPage() {
           <CardHeader>
             <CardTitle>Anomalies à traiter</CardTitle>
             <CardDescription>
-              Validées en L5 mais écartées de l&apos;EBITDA prouvé tant que la piste d&apos;audit n&apos;est pas conforme.
+              Validées par le DAF mais écartées de l&apos;EBITDA prouvé tant que la trace dans le journal n&apos;est pas conforme.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">

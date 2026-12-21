@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/app/actions";
+import { sourcingEnabled } from "@/lib/features";
 import { getCurrentActor } from "@/lib/session";
 import { generateBrief } from "@/lib/sourcing/brief";
 import { EFFECTIF_TRANCHES, NAF_PATTERN, REGIONS } from "@/lib/sourcing/referentiels";
@@ -13,6 +14,10 @@ import { PIPELINE_STATUSES, type PipelineStatus } from "@/lib/sourcing/types";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
+function guard() {
+  if (!sourcingEnabled()) throw new Error("Module Sourcing désactivé.");
+}
+
 /** Montant saisi en M€ -> k€ ; vide -> null. */
 function meurToKeur(raw: string): number | null {
   const s = raw.replace(/[\s  ]/g, "").replace(",", ".");
@@ -22,6 +27,7 @@ function meurToKeur(raw: string): number | null {
 }
 
 export async function createThesisAction(_: ActionState, f: FormData): Promise<ActionState> {
+  guard();
   await getCurrentActor();
   const name = str(f, "name");
   const nafCodes = [...new Set(str(f, "naf").toUpperCase().split(/[\s,;]+/).filter(Boolean))];
@@ -42,12 +48,14 @@ export async function createThesisAction(_: ActionState, f: FormData): Promise<A
 }
 
 export async function deleteThesisAction(f: FormData) {
+  guard();
   await getCurrentActor();
   store.deleteThesis(Number(str(f, "thesisId")));
   redirect("/sourcing");
 }
 
 export async function refreshThesisAction(_: ActionState, f: FormData): Promise<ActionState> {
+  guard();
   await getCurrentActor();
   const thesis = store.getThesis(Number(str(f, "thesisId")));
   if (!thesis) return { ok: false, error: "Thèse introuvable." };
@@ -66,6 +74,7 @@ export async function refreshThesisAction(_: ActionState, f: FormData): Promise<
 }
 
 export async function setPipelineAction(_: ActionState, f: FormData): Promise<ActionState> {
+  guard();
   const actor = await getCurrentActor();
   const status = str(f, "status") as PipelineStatus;
   if (!PIPELINE_STATUSES.includes(status)) return { ok: false, error: "Statut inconnu." };
@@ -75,6 +84,7 @@ export async function setPipelineAction(_: ActionState, f: FormData): Promise<Ac
 }
 
 export async function generateBriefAction(_: ActionState, f: FormData): Promise<ActionState> {
+  guard();
   const actor = await getCurrentActor();
   const kind = str(f, "kind") === "lettre" ? "lettre" : "fiche";
   const thesis = store.getThesis(Number(str(f, "thesisId")));

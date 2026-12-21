@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActorPanel } from "@/components/actor-panel";
 import { Nav } from "@/components/nav";
+import { sourcingEnabled } from "@/lib/features";
 import { REFERENCE_DB_PATH, loadDataset } from "@/lib/db";
 import { date } from "@/lib/format";
 import "./globals.css";
@@ -23,14 +24,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <div className="mt-1 text-xs text-muted-foreground">{fund.name}</div>
               <div className="text-xs text-muted-foreground">Valorisation au {date(fund.as_of_date)}</div>
             </div>
-            <Nav />
+            <Nav showSourcing={sourcingEnabled()} />
             <div className="mt-8 space-y-3 border-t border-border pt-4">
               <Suspense fallback={null}>
                 <ActorPanel />
               </Suspense>
             </div>
             <p className="mt-6 hidden px-3 text-[11px] leading-snug text-subtle md:block">
-              Données fictives. Chiffres calculés de façon déterministe ; seul le stade L5 validé par le DAF compte comme
+              Données fictives. Chiffres calculés de façon déterministe ; seul un impact validé par le DAF compte comme
               EBITDA prouvé.
             </p>
           </aside>

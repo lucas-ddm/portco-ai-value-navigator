@@ -39,14 +39,20 @@ export function kpiValue(x: number | null | undefined): string {
   return nf1.format(x).replace(/,0$/, "");
 }
 
+/** Étapes de preuve, en clair (code interne L0 → L5). */
 export const STAGE_LABEL: Record<string, string> = {
-  L0: "L0 · Idée",
-  L1: "L1 · Cadrée",
-  L2: "L2 · Baseline",
-  L3: "L3 · Pilote",
-  L4: "L4 · Mesurée",
-  L5: "L5 · Validée DAF",
+  L0: "Idée",
+  L1: "Cadrée",
+  L2: "Point de départ mesuré",
+  L3: "En test",
+  L4: "Déployée",
+  L5: "Impact validé (DAF)",
 };
+
+/** Numéro d'étape lisible : L3 -> « Étape 4 sur 6 ». */
+export function stageStep(stage: string): string {
+  return `Étape ${Number(stage.slice(1)) + 1} sur 6`;
+}
 
 export const STATUS_LABEL: Record<string, string> = {
   on_track: "En ligne",
@@ -56,10 +62,10 @@ export const STATUS_LABEL: Record<string, string> = {
 };
 
 export const MEASUREMENT_LABEL: Record<string, string> = {
-  no_baseline: "Sans baseline",
-  baseline: "Baseline posée",
-  pilot_running: "Pilote en cours",
-  measured: "Mesurée vs témoin",
+  no_baseline: "Point de départ non mesuré",
+  baseline: "Point de départ mesuré",
+  pilot_running: "Test en cours contre témoin",
+  measured: "Effet mesuré contre témoin",
 };
 
 export const MECHANISM_LABEL: Record<string, string> = {
@@ -89,7 +95,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export const ALERT_LABEL: Record<string, string> = {
-  no_baseline: "Sans baseline",
+  no_baseline: "Point de départ non mesuré",
   decision_unsigned: "Décision non signée",
   hours_without_pnl: "Heures sans conversion P&L",
   low_adoption: "Adoption < 50 %",
@@ -101,14 +107,14 @@ export const EVIDENCE_LABEL: Record<string, string> = {
   not_cfo: "Validée par un autre que le DAF",
   amount_mismatch: "Montant du journal différent",
   after_exit: "Validée après la cession",
-  log_without_l5: "Validation au journal sans stade L5",
+  log_without_l5: "Validation au journal sans impact validé",
 };
 
 export const ACTION_LABEL: Record<string, string> = {
   create: "Création",
-  validate_L5: "Validation L5",
-  revoke_L5: "Révocation L5",
-  stage_change: "Changement de stade",
+  validate_L5: "Validation de l'impact (DAF)",
+  revoke_L5: "Validation retirée",
+  stage_change: "Changement d'étape",
   decision_signed: "Décision signée",
   tracking_update: "Mise à jour du suivi",
   reporting_import: "Import de reporting",
@@ -118,12 +124,3 @@ export function dateTime(iso: string): string {
   const [d, t] = iso.split("T");
   return t ? `${date(d)} ${t.slice(0, 5)}` : date(d);
 }
-
-export const STAGE_REQUIREMENT_LABEL: Record<string, string> = {
-  L0: "Idée enregistrée au registre",
-  L1: "KPI et ligne du P&L définis",
-  L2: "Situation de départ (baseline) mesurée",
-  L3: "Objectif EBITDA chiffré, pilote lancé",
-  L4: "Effet mesuré, prévision EBITDA renseignée",
-  L5: "Impact validé par le DAF de la participation",
-};

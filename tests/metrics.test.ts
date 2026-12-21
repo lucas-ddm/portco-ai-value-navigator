@@ -176,11 +176,29 @@ describe("lecture comité", () => {
       const exit = exitDateOf(data.valuations, p.id);
       return nextStep(i, p, ai, l5Evidence(i, p, data.auditLog, exit), exit);
     };
-    expect(step("I02")).toBe("Aucune : impact prouvé");
-    expect(step("I15")).toBe("Mesurer la situation de départ (baseline)");
+    expect(step("I02")).toBe("Aucune : impact validé par le DAF");
+    expect(step("I15")).toBe("Mesurer le point de départ");
     expect(step("I08")).toBe("Faire signer la décision managériale");
     expect(step("I03")).toBe("Mesurer l'effet contre un groupe témoin");
     expect(step("I05")).toBe("Validation de l'impact par le DAF (Sophie Laurent)");
     expect(step("I24")).toBe("Régulariser la piste d'audit de la validation");
+  });
+});
+
+describe("cohérence stade / mesure", () => {
+  it("aucune initiative IA du jeu de démo n'affiche un stade que sa mesure contredit", async () => {
+    const { stageMeasurementIssues } = await import("@/lib/metrics");
+    const issues = data.initiatives.flatMap((i) =>
+      stageMeasurementIssues(i, data.aiInitiatives.find((a) => a.initiative_id === i.id) ?? null),
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it("détecte un stade Baseline sans baseline et un L5 sans témoin", async () => {
+    const { stageMeasurementIssues } = await import("@/lib/metrics");
+    const i15 = data.initiatives.find((i) => i.id === "I15")!;
+    const ai15 = data.aiInitiatives.find((a) => a.initiative_id === "I15")!;
+    expect(stageMeasurementIssues({ ...i15, stage: "L2" }, ai15)).toHaveLength(1);
+    expect(stageMeasurementIssues({ ...i15, stage: "L5" }, ai15)).toHaveLength(2);
   });
 });

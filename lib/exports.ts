@@ -44,7 +44,7 @@ export const EXPORTS = {
       csv(
         [
           "ID", "Initiative", "Participation", "IA", "Stade", "Statut", "EBITDA cible (M€)", "Prévision (M€)",
-          "Prouvé L5 (M€)", "Écarté, piste d'audit (M€)", "Décision", "Décision signée", "Validé par", "Vigilance",
+          "Prouvé, validé DAF (M€)", "Écarté, piste d'audit (M€)", "Décision", "Décision signée", "Validé par", "Vigilance",
         ],
         listInitiatives().map((r) => [
           r.initiative.id,

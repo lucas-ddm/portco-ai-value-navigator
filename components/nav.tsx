@@ -34,11 +34,11 @@ const GROUPS = [
   { title: "Outils", links: [{ href: "/assistant", label: "Assistant", icon: Bot }] },
 ];
 
-export function Nav() {
+export function Nav({ showSourcing = false }: { showSourcing?: boolean }) {
   const pathname = usePathname();
   return (
     <nav className="flex gap-4 overflow-x-auto md:flex-col md:gap-5">
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => showSourcing || g.title !== "Origination").map((g) => (
         <div key={g.title} className="flex gap-1 md:flex-col">
           <div className="label-caps hidden px-3 pb-1 md:block">{g.title}</div>
           {g.links.map(({ href, label, icon: Icon }) => {

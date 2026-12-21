@@ -19,8 +19,8 @@ test("connexion, droits du DAF, déconnexion", async ({ page }) => {
   await expect(page.getByText("Faire avancer l'initiative")).toBeVisible();
   await expect(page.locator("aside select")).toHaveCount(0);
   await page.locator("input[name=amount]").fill("880");
-  await page.getByRole("button", { name: "Valider en L5" }).click();
-  await expect(page.getByText("Impact EBITDA validé en L5.")).toBeVisible();
+  await page.getByRole("button", { name: "Valider l'impact" }).click();
+  await expect(page.getByText("Impact EBITDA validé par le DAF.")).toBeVisible();
 
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/login/);

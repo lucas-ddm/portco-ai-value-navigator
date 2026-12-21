@@ -3,8 +3,8 @@ import { NewInitiative } from "@/components/forms/new-initiative";
 import { PageHeader } from "@/components/page-header";
 import { Section } from "@/components/section";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { STAGE_LABEL, STAGE_REQUIREMENT_LABEL, meur } from "@/lib/format";
-import { funnelTotals } from "@/lib/metrics";
+import { STAGE_LABEL, meur } from "@/lib/format";
+import { STAGE_REQUIREMENT, funnelTotals } from "@/lib/metrics";
 import { getAiOverview, getFundOverview, listInitiatives } from "@/lib/portfolio";
 import { RegistryFilter } from "./registry-filter";
 
@@ -36,15 +36,15 @@ export default async function RegistryPage() {
       <div className="space-y-6">
         <Section
           number="1"
-          title="Échelle de preuve"
+          title="Les six étapes de la preuve"
           unit="M€"
           flush
-          footnote="Une initiative avance d'un stade à la fois quand sa condition est remplie. Seul L5 (validation par le DAF de la participation, piste d'audit conforme) compte comme EBITDA prouvé."
+          footnote="Une initiative franchit les six étapes dans l'ordre, chacune quand sa condition est remplie. Seule la dernière (impact validé par le DAF de la participation, trace complète dans le journal d'audit) compte comme EBITDA prouvé."
         >
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-5">Stade</TableHead>
+                <TableHead className="pl-5">Étape</TableHead>
                 <TableHead>Condition pour l&apos;atteindre</TableHead>
                 <TableHead className="text-right">Initiatives</TableHead>
                 <TableHead className="text-right">Cible</TableHead>
@@ -55,8 +55,11 @@ export default async function RegistryPage() {
             <TableBody>
               {funnelAll.map((b) => (
                 <TableRow key={b.stage}>
-                  <TableCell className={`pl-5 font-medium ${b.stage === "L5" ? "text-good-text" : ""}`}>{STAGE_LABEL[b.stage]}</TableCell>
-                  <TableCell className="whitespace-normal text-muted-foreground">{STAGE_REQUIREMENT_LABEL[b.stage]}</TableCell>
+                  <TableCell className={`pl-5 font-medium ${b.stage === "L5" ? "text-good-text" : ""}`}>
+                    <span className="mr-2 text-subtle">{Number(b.stage.slice(1)) + 1}.</span>
+                    {STAGE_LABEL[b.stage]}
+                  </TableCell>
+                  <TableCell className="whitespace-normal text-muted-foreground">{STAGE_REQUIREMENT[b.stage]}</TableCell>
                   <TableCell className="text-right">{b.count}</TableCell>
                   <TableCell className="text-right">{meur(b.target)}</TableCell>
                   <TableCell className="text-right text-muted-foreground">{meur(b.forecast)}</TableCell>

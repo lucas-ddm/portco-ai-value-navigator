@@ -202,7 +202,7 @@ for t in I:
         validated_by=(next(p["cfo"] for p in P if p["id"]==pc) if stage=="L5" else None),
         validated_at=("2026-09-30" if stage=="L5" else None)))
     rows["audit_log"].append(dict(ts=start+"-01T09:00:00", actor=owner, entity="initiative", entity_id=iid,
-                                  action="create", detail=f"Création au stade L0"))
+                                  action="create", detail=f"Création (étape « Idée »)"))
     if stage == "L5":
         rows["audit_log"].append(dict(ts="2026-09-30T17:00:00", actor=next(p["cfo"] for p in P if p["id"]==pc),
             entity="initiative", entity_id=iid, action="validate_L5", detail=f"Impact EBITDA validé : {ev} k€"))

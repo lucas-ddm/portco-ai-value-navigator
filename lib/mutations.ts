@@ -2,10 +2,11 @@
 // inscrite au journal d'audit dans la même transaction. Les règles (qui peut
 // faire quoi, à quelles conditions) sont des fonctions pures de lib/metrics.ts.
 import { OPERATIONS_ACTOR } from "./actors";
+import { STAGE_LABEL } from "./format";
 import { loadDataset, withWorkDb } from "./db";
 import { exitDateOf, revokeL5Check, stageTransitionCheck, validateL5Check } from "./metrics";
 import { parseReportingCsv, previewReporting, type ReportingPreview } from "./reporting";
-import type { Dataset, Initiative, Stage } from "./types";
+import type { AiInitiative, Dataset, Initiative, Stage } from "./types";
 
 export type MutationResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -42,13 +43,13 @@ const fmtK = (x: number) => `${Math.round(x).toLocaleString("fr-FR").replace(/�
 export function changeStage(actor: string, initiativeId: string, target: Stage): MutationResult {
   const c = context(initiativeId);
   if (!c) return fail("Initiative inconnue.");
-  const check = stageTransitionCheck(c.initiative, target, c.exitDate);
+  const check = stageTransitionCheck(c.initiative, target, c.exitDate, c.ai);
   if (!check.allowed) return fail(check.reasons.join(" "));
   withWorkDb((db) => {
     db.prepare("UPDATE initiatives SET stage = ? WHERE id = ?").run(target, initiativeId);
-    log(db, actor, initiativeId, "stage_change", `Stade ${c.initiative.stage} → ${target}`);
+    log(db, actor, initiativeId, "stage_change", `Étape « ${STAGE_LABEL[c.initiative.stage]} » → « ${STAGE_LABEL[target]} »`);
   });
-  return { ok: true, message: `Stade passé à ${target}.` };
+  return { ok: true, message: `Étape « ${STAGE_LABEL[target]} » atteinte.` };
 }
 
 export function signDecision(actor: string, initiativeId: string, decision: string): MutationResult {
@@ -71,6 +72,8 @@ export type KpiUpdate = {
   ebitdaTarget: number | null;
   ebitdaForecast: number | null;
   status: Initiative["status"];
+  /** Initiative IA uniquement : état de la mesure (baseline, pilote, mesurée contre témoin). */
+  measurementStatus?: AiInitiative["measurement_status"];
 };
 
 export function updateTracking(actor: string, initiativeId: string, u: KpiUpdate): MutationResult {
@@ -83,6 +86,9 @@ export function updateTracking(actor: string, initiativeId: string, u: KpiUpdate
     if (typeof v === "number" && !Number.isFinite(v)) return fail(`Valeur invalide : ${k}.`);
   }
   if (!["on_track", "at_risk", "off_track", "done"].includes(u.status)) return fail("Statut invalide.");
+  if (u.measurementStatus && !["no_baseline", "baseline", "pilot_running", "measured"].includes(u.measurementStatus))
+    return fail("Statut de mesure invalide.");
+  if (u.measurementStatus && !c.ai) return fail("Statut de mesure réservé aux initiatives IA.");
   const i = c.initiative;
   const changes: string[] = [];
   const diff = (label: string, before: unknown, after: unknown) => {
@@ -94,12 +100,16 @@ export function updateTracking(actor: string, initiativeId: string, u: KpiUpdate
   diff("EBITDA cible (k€)", i.ebitda_target_keur, u.ebitdaTarget);
   diff("prévision (k€)", i.ebitda_forecast_keur, u.ebitdaForecast);
   diff("statut", i.status, u.status);
+  const measurementChanged = Boolean(c.ai && u.measurementStatus && u.measurementStatus !== c.ai.measurement_status);
+  if (measurementChanged) changes.push(`mesure ${c.ai!.measurement_status} → ${u.measurementStatus}`);
   if (!changes.length) return { ok: true, message: "Aucun changement." };
   withWorkDb((db) => {
     db.prepare(
       `UPDATE initiatives SET kpi_baseline = ?, kpi_current = ?, kpi_target = ?, ebitda_target_keur = ?,
        ebitda_forecast_keur = ?, status = ? WHERE id = ?`,
     ).run(u.kpiBaseline, u.kpiCurrent, u.kpiTarget, u.ebitdaTarget, u.ebitdaForecast, u.status, initiativeId);
+    if (measurementChanged)
+      db.prepare("UPDATE ai_initiatives SET measurement_status = ? WHERE initiative_id = ?").run(u.measurementStatus, initiativeId);
     log(db, actor, initiativeId, "tracking_update", changes.join(" · "));
   });
   return { ok: true, message: "Suivi mis à jour." };
@@ -117,7 +127,7 @@ export function validateL5(actor: string, initiativeId: string, amountKeur: numb
     ).run(amountKeur, actor, ts.slice(0, 10), initiativeId);
     log(db, actor, initiativeId, "validate_L5", `Impact EBITDA validé : ${fmtK(amountKeur)}`);
   });
-  return { ok: true, message: "Impact EBITDA validé en L5." };
+  return { ok: true, message: "Impact EBITDA validé par le DAF." };
 }
 
 export function revokeL5(actor: string, initiativeId: string, reason: string): MutationResult {
@@ -132,7 +142,7 @@ export function revokeL5(actor: string, initiativeId: string, reason: string): M
     ).run(initiativeId);
     log(db, actor, initiativeId, "revoke_L5", `Validation révoquée : ${reason.trim()}`);
   });
-  return { ok: true, message: "Validation L5 révoquée, retour en L4." };
+  return { ok: true, message: "Validation retirée : retour à l'étape « Déployée »." };
 }
 
 export type NewInitiative = {
@@ -171,7 +181,7 @@ export function createInitiative(actor: string, n: NewInitiative): MutationResul
          VALUES (?, ?, '', 0, 0, 0, 0, 0, 'no_baseline', '', '', 0)`,
       ).run(id, n.name.trim());
     }
-    log(db, actor, id, "create", "Création au stade L0");
+    log(db, actor, id, "create", "Création (étape « Idée »)");
   });
   return { ok: true, message: `Initiative ${id} créée.` };
 }

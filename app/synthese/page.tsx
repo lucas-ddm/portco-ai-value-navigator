@@ -96,7 +96,7 @@ export default async function SynthesePage() {
       <section className="print:break-before-page">
         <h2 className="mb-2 text-sm font-semibold">2. Preuve de l&apos;impact P&amp;L de l&apos;IA</h2>
         <KpiStrip>
-          <Stat tone="proven" label="EBITDA IA prouvé (L5, DAF, audit conforme)" value={meur(ai.provenEbitda)} />
+          <Stat tone="proven" label="EBITDA IA prouvé (validé DAF)" value={meur(ai.provenEbitda)} />
           <Stat label="EBITDA IA en prévision (non prouvé)" value={meur(ai.forecastEbitda)} />
           <Stat label="Dépense IA récurrente" value={`${meur(ai.recurringCost)} / an`} />
           <Stat tone="activity" label="Heures déclarées sans conversion P&L" value={hours(ai.hoursWithoutPnl)} hint="Activité, pas un gain P&L" />
@@ -125,7 +125,7 @@ export default async function SynthesePage() {
             <CardHeader>
               <CardTitle>Points d&apos;attention</CardTitle>
               <CardDescription>
-                {ai.noBaseline} initiative(s) IA sans baseline · {ai.unsignedDecision} décision(s) non signée(s)
+                {ai.noBaseline} initiative(s) IA sans point de départ mesuré · {ai.unsignedDecision} décision(s) non signée(s)
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
@@ -176,7 +176,7 @@ export default async function SynthesePage() {
           </CardContent>
         </Card>
         <p className="mt-2 text-xs text-muted-foreground">
-          Règles : seul le stade L5 validé par le DAF de la participation, avec une piste d&apos;audit conforme, compte comme EBITDA
+          Règles : seul un impact validé par le DAF de la participation, avec une trace complète dans le journal d&apos;audit, compte comme EBITDA
           prouvé. Les heures gagnées ne sont jamais converties en euros. Calculs déterministes (lib/metrics.ts).
         </p>
       </section>

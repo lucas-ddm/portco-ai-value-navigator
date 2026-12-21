@@ -21,7 +21,7 @@ import {
   type MutationResult,
 } from "@/lib/mutations";
 import type { ReportingPreview } from "@/lib/reporting";
-import type { Initiative, Stage } from "@/lib/types";
+import type { AiInitiative, Initiative, Stage } from "@/lib/types";
 
 export type ActionState = MutationResult | null;
 
@@ -66,6 +66,7 @@ export async function updateTrackingAction(_: ActionState, formData: FormData): 
       ebitdaTarget: num(formData, "ebitdaTarget"),
       ebitdaForecast: num(formData, "ebitdaForecast"),
       status: str(formData, "status") as Initiative["status"],
+      measurementStatus: (str(formData, "measurementStatus") || undefined) as AiInitiative["measurement_status"] | undefined,
     }),
   );
 }

@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import {
   ACTION_LABEL,
   CATEGORY_LABEL,
+  STAGE_LABEL,
   EVIDENCE_LABEL,
   MEASUREMENT_LABEL,
   MECHANISM_LABEL,
@@ -88,7 +89,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
       <KpiStrip className="mb-6">
         <Stat
           tone={d.proven ? "proven" : undefined}
-          label="EBITDA prouvé (L5, validé DAF)"
+          label="EBITDA prouvé (validé DAF)"
           value={d.proven ? meur(d.proven) : "–"}
           hint={d.quarantined ? `${meur(d.quarantined)} validés mais écartés : piste d'audit non conforme` : undefined}
         />
@@ -98,11 +99,13 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
       </KpiStrip>
       <Card className="mb-6">
         <CardContent>
-          <ol className="grid grid-cols-6 gap-1" aria-label="Échelle de preuve">
+          <ol className="grid grid-cols-6 gap-1" aria-label="Étapes de la preuve">
             {STAGES.map((s, k) => (
               <li key={s} className="flex flex-col items-center gap-1 text-center">
                 <div className={cn("h-1.5 w-full rounded-full", k <= stageIndex ? "bg-primary" : "bg-surface-2")} />
-                <span className={cn("text-[11px]", k === stageIndex ? "font-semibold" : "text-muted-foreground")}>{s}</span>
+                <span className={cn("text-[11px] leading-tight", k === stageIndex ? "font-semibold text-foreground" : "text-muted-foreground")}>
+                  {k + 1}. {STAGE_LABEL[s]}
+                </span>
               </li>
             ))}
           </ol>
@@ -119,7 +122,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
               <Field label="Ligne P&L" value={PNL_LABEL[i.pnl_line] ?? i.pnl_line} />
               <Field label="Mécanisme" value={MECHANISM_LABEL[i.conversion_mechanism] ?? i.conversion_mechanism} />
               <Field
-                label={`KPI · ${i.kpi_name}`}
+                label={`Indicateur suivi : ${i.kpi_name}`}
                 value={`${kpiValue(i.kpi_baseline)} → ${kpiValue(i.kpi_current)} (cible ${kpiValue(i.kpi_target)})`}
               />
               <Field label="Avancement vers la cible" value={d.progress === null ? "–" : pct(d.progress, 0)} />
@@ -163,7 +166,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
                 <ShieldCheck className="size-4 text-muted-foreground" aria-hidden /> Piste d&apos;audit
               </CardTitle>
               <CardDescription>
-                Une validation L5 doit figurer au journal, signée par le DAF ({portco.cfo}), au montant enregistré
+                La validation de l&apos;impact doit figurer au journal, signée par le DAF ({portco.cfo}), au montant enregistré
                 {d.exitDate ? `, avant la cession du ${date(d.exitDate)}` : ""}.
               </CardDescription>
             </CardHeader>
@@ -180,7 +183,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
                   ) : null}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">Pas encore au stade L5 : aucun EBITDA n&apos;est compté comme prouvé.</p>
+                <p className="text-sm text-muted-foreground">Impact pas encore validé par le DAF : aucun EBITDA n&apos;est compté comme prouvé.</p>
               )}
               <ol className="relative space-y-4 border-l border-border pl-5">
                 {d.trail.map((l) => (
@@ -206,10 +209,10 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
 
           <Card>
             <CardHeader>
-              <CardTitle>Pilote vs témoin</CardTitle>
+              <CardTitle>Effet mesuré : groupe pilote contre groupe témoin</CardTitle>
               {ai?.pilot_scope ? (
                 <CardDescription>
-                  Pilote : {ai.pilot_scope} · témoin : {ai.control_scope}
+                  Pilote (avec l&apos;outil) : {ai.pilot_scope} · témoin (sans) : {ai.control_scope}
                 </CardDescription>
               ) : null}
             </CardHeader>
@@ -217,7 +220,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
               {p.series.length >= 2 ? (
                 <>
                   <p className="mb-2 text-xs text-muted-foreground">
-                    Différence de différences sur « {i.kpi_name} » :{" "}
+                    Effet net de l&apos;outil sur « {i.kpi_name} » (évolution du pilote moins celle du témoin) :{" "}
                     <span className={p.favourable ? "font-medium text-good-text" : "font-medium text-critical"}>
                       {kpiValue(p.diffInDiff)} {p.favourable ? "(favorable)" : "(défavorable)"}
                     </span>
@@ -241,12 +244,13 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
         <CardContent>
           <InitiativeActions
             initiative={i}
+            measurementStatus={ai?.measurement_status ?? null}
             cfo={portco.cfo}
             actorName={actor.name}
             frozen={d.exitDate !== null}
             version={d.trail.length}
-            next={nextStage ? { stage: nextStage, requirement: STAGE_REQUIREMENT[nextStage], check: stageTransitionCheck(i, nextStage, d.exitDate) } : null}
-            prev={prevStage ? { stage: prevStage, check: stageTransitionCheck(i, prevStage, d.exitDate) } : null}
+            next={nextStage ? { stage: nextStage, requirement: STAGE_REQUIREMENT[nextStage], check: stageTransitionCheck(i, nextStage, d.exitDate, ai) } : null}
+            prev={prevStage ? { stage: prevStage, check: stageTransitionCheck(i, prevStage, d.exitDate, ai) } : null}
             validate={validateL5Check(i, portco, actor.name, 1, ai, d.exitDate)}
             revoke={revokeL5Check(i, portco, actor.name)}
           />

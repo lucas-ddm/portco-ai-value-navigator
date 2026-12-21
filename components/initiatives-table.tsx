@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CATEGORY_LABEL, STAGE_LABEL, STATUS_LABEL, meur } from "@/lib/format";
+import { StageSteps } from "@/components/stage-steps";
+import { CATEGORY_LABEL, STATUS_LABEL, meur } from "@/lib/format";
 import type { InitiativeRow } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
 
@@ -19,11 +20,11 @@ export function InitiativesTable({ rows, showPortco = true }: { rows: Initiative
         <TableRow>
           <TableHead className="pl-5">Initiative</TableHead>
           {showPortco ? <TableHead>Participation</TableHead> : null}
-          <TableHead>Stade</TableHead>
+          <TableHead>Avancement</TableHead>
           <TableHead>Statut</TableHead>
           <TableHead className="text-right">Cible</TableHead>
           <TableHead className="text-right">Prévision</TableHead>
-          <TableHead className="text-right">Prouvé</TableHead>
+          <TableHead className="text-right">Validé DAF</TableHead>
           <TableHead className="pr-5">Prochaine étape</TableHead>
         </TableRow>
       </TableHeader>
@@ -43,8 +44,8 @@ export function InitiativesTable({ rows, showPortco = true }: { rows: Initiative
                 </div>
               </TableCell>
               {showPortco ? <TableCell className="whitespace-normal">{r.portcoName}</TableCell> : null}
-              <TableCell className={cn(r.proven ? "font-medium text-good-text" : "text-muted-foreground")}>
-                {STAGE_LABEL[i.stage]}
+              <TableCell>
+                <StageSteps stage={i.stage} proven={r.proven > 0} />
               </TableCell>
               <TableCell>
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">

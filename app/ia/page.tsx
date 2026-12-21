@@ -5,7 +5,8 @@ import { ProofBar } from "@/components/proof-bar";
 import { Section } from "@/components/section";
 import { KpiStrip, Stat } from "@/components/stat";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MEASUREMENT_LABEL, STAGE_LABEL, date, hours, meur, multiple, pct } from "@/lib/format";
+import { StageSteps } from "@/components/stage-steps";
+import { MEASUREMENT_LABEL, date, hours, meur, multiple, pct } from "@/lib/format";
 import { getAiOverview } from "@/lib/portfolio";
 
 export default async function AiPage() {
@@ -35,7 +36,7 @@ export default async function AiPage() {
       />
 
       <KpiStrip>
-        <Stat tone="proven" label="EBITDA prouvé" value={meur(t.provenEbitda)} hint="L5, validé par le DAF" />
+        <Stat tone="proven" label="EBITDA prouvé" value={meur(t.provenEbitda)} hint="Validé par le DAF de la participation" />
         <Stat label="Reste à prouver" value={meur(split.forecastNotProven)} hint="Prévisions non validées" />
         <Stat
           label="Dépense IA récurrente"
@@ -50,7 +51,7 @@ export default async function AiPage() {
           number="1"
           title="De l'objectif à la preuve"
           unit="M€ d'EBITDA"
-          footnote="Seul le stade L5, validé par le DAF de la participation avec une piste d'audit conforme, compte comme prouvé. Prévision : estimation des équipes, non auditée (y compris pour les initiatives déjà validées)."
+          footnote="« Prouvé » : impact mesuré puis validé par le DAF de la participation, avec une trace complète dans le journal d'audit. « Prévision » : estimation des équipes, non auditée (y compris pour les initiatives déjà validées)."
         >
           <ProofBar split={split} />
         </Section>
@@ -105,7 +106,7 @@ export default async function AiPage() {
               <TableRow>
                 <TableHead className="pl-5">Initiative</TableHead>
                 <TableHead>Participation</TableHead>
-                <TableHead>Stade</TableHead>
+                <TableHead>Avancement</TableHead>
                 <TableHead>Mesure</TableHead>
                 <TableHead className="text-right">Prévision</TableHead>
                 <TableHead className="pr-5">Prochaine étape</TableHead>
@@ -118,7 +119,9 @@ export default async function AiPage() {
                     <InitiativeLink id={r.initiative.id} name={r.initiative.name} />
                   </TableCell>
                   <TableCell>{r.portcoName}</TableCell>
-                  <TableCell className="text-muted-foreground">{STAGE_LABEL[r.initiative.stage]}</TableCell>
+                  <TableCell>
+                    <StageSteps stage={r.initiative.stage} />
+                  </TableCell>
                   <TableCell className="text-muted-foreground">{r.ai ? MEASUREMENT_LABEL[r.ai.measurement_status] : "–"}</TableCell>
                   <TableCell className="text-right font-medium">{meur(r.initiative.ebitda_forecast_keur)}</TableCell>
                   <TableCell className="whitespace-normal pr-5">{r.nextStep}</TableCell>

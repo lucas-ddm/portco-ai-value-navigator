@@ -45,7 +45,7 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
       typeof r.controle_validation_L5 === "string"
         ? r.controle_validation_L5
         : r.controle_validation_L5.conforme
-          ? "validation L5 conforme"
+          ? "validation par le DAF conforme"
           : `anomalie : ${r.controle_validation_L5.anomalies.join(", ")}`;
     return {
       reply: `${id} · ${r.initiative} (${r.participation}, DAF ${r.daf})\nContrôle : ${ctrl}.\n\nJournal :\n${bullet(
@@ -62,10 +62,10 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
     if (r.erreur) return { reply: r.erreur, trace };
     if (r.mesure) return { reply: `${r.initiative} : ${r.mesure}. L'impact ne peut pas être isolé.`, trace };
     return {
-      reply: `${r.initiative} · KPI « ${r.kpi} » (${r.periode})\n${bullet([
+      reply: `${r.initiative} · indicateur « ${r.kpi} » (${r.periode})\n${bullet([
         `Pilote (${r.perimetre_pilote}) : ${r.pilote.debut} → ${r.pilote.fin}`,
         `Témoin (${r.perimetre_temoin}) : ${r.temoin.debut} → ${r.temoin.fin}`,
-        `Différence de différences : ${r.difference_de_differences} (${r.favorable ? "favorable" : "défavorable"})`,
+        `Effet net (pilote moins témoin) : ${r.difference_de_differences} (${r.favorable ? "favorable" : "défavorable"})`,
       ])}`,
       trace,
     };
@@ -129,12 +129,12 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
     const r = call(trace, "get_ai_overview");
     return {
       reply: `IA dans le portefeuille (${r.nombre_initiatives_ia} initiatives) :\n${bullet([
-        `EBITDA prouvé (L5 validé DAF, piste d'audit conforme) : ${r.ebitda_ia_prouve_L5.affichage}`,
+        `EBITDA prouvé (validé par le DAF, trace d'audit conforme) : ${r.ebitda_ia_prouve_L5.affichage}`,
         `En prévision, non prouvé : ${r.ebitda_ia_en_prevision_non_prouve.affichage} (cible ${r.ebitda_ia_cible.affichage})`,
         `Dépense récurrente : ${r.depense_ia_recurrente_par_an.affichage} / an · build cumulé ${r.build_cumule.affichage}`,
         `EBITDA prouvé / dépense récurrente : ${r.ratio_ebitda_prouve_sur_depense_recurrente ?? "–"}`,
         `Heures déclarées sans conversion P&L : ${r.heures_declarees_sans_conversion_pnl} (${r.avertissement_heures})`,
-        `Sans baseline : ${r.initiatives_sans_baseline} · décisions non signées : ${r.decisions_non_signees}`,
+        `Point de départ non mesuré : ${r.initiatives_sans_baseline} · décisions non signées : ${r.decisions_non_signees}`,
       ])}`,
       trace,
     };

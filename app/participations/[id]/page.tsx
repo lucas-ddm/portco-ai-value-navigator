@@ -104,7 +104,7 @@ export default async function PortcoPage({ params }: PageProps<"/participations/
           number="3"
           title="Plan de création de valeur"
           unit="M€ d'EBITDA"
-          description={`Seul le stade L5 validé par ${portco.cfo} (DAF) compte comme EBITDA prouvé.`}
+          description={`Seul un impact validé par ${portco.cfo}, DAF de la participation, compte comme EBITDA prouvé.`}
           flush
         >
           {d.initiatives.length ? (

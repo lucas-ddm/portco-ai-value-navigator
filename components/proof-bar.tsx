@@ -4,7 +4,7 @@ import { share, type ProofSplit } from "@/lib/metrics";
 /** Barre « de l'objectif à la preuve » : une seule barre, trois segments étiquetés. */
 export function ProofBar({ split }: { split: ProofSplit }) {
   const segs = [
-    { key: "proven", label: "Prouvé (L5, validé DAF)", value: split.proven, color: "var(--proof-1)", text: "#fff" },
+    { key: "proven", label: "Prouvé (validé par le DAF)", value: split.proven, color: "var(--proof-1)", text: "#fff" },
     { key: "forecast", label: "En prévision, non prouvé", value: split.forecastNotProven, color: "var(--proof-2)", text: "var(--foreground)" },
     { key: "gap", label: "Objectif sans prévision", value: split.notCovered, color: "var(--proof-3)", text: "var(--muted-foreground)" },
   ];
