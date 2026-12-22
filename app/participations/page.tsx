@@ -38,7 +38,7 @@ export default async function ParticipationsPage() {
             <Link
               key={p.id}
               href={`/participations/${p.id}`}
-              className="panel group flex flex-col gap-4 p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
+              className="panel group flex min-w-0 flex-col gap-4 p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
             >
               <div className="flex items-start gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-white">
