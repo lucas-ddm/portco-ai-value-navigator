@@ -10,7 +10,7 @@ export function ProofBar({ split }: { split: ProofSplit }) {
   ];
   return (
     <div>
-      <div className="flex h-11 w-full overflow-hidden border border-border" role="img" aria-label="Répartition de l'objectif EBITDA IA">
+      <div className="flex h-11 w-full overflow-hidden rounded-md border border-border" role="img" aria-label="Répartition de l'objectif EBITDA IA">
         {segs.map((s) => {
           const w = share(s.value, split.target);
           return w > 0 ? (

@@ -658,3 +658,29 @@ export function stageMeasurementIssues(initiative: Initiative, ai: AiInitiative 
     issues.push(`${initiative.id} : impact validé sans mesure contre un groupe témoin`);
   return issues;
 }
+
+// ------------------------------------------------------------- Mini-courbes
+
+/** Les n derniers mois de réel d'une série mensuelle. */
+export function lastActuals(series: MonthlyPoint[], n: number): number[] {
+  return series
+    .filter((p) => p.actual !== null)
+    .slice(-n)
+    .map((p) => p.actual as number);
+}
+
+/** Coordonnées SVG d'une mini-courbe dans un cadre w × h (marge de 2 px). */
+export function sparkPoints(values: number[], w: number, h: number): string {
+  if (values.length < 2) return "";
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  return values
+    .map((v, i) => `${((i / (values.length - 1)) * (w - 4) + 2).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`)
+    .join(" ");
+}
+
+/** Croissance relative (0,25 = +25 %), null si la base est nulle ou négative. */
+export function growthRate(from: number, to: number): number | null {
+  return from > 0 ? (to - from) / from : null;
+}

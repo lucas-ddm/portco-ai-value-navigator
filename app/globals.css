@@ -32,6 +32,8 @@
   --warning: #c9922e;
   --serious: #c9692e;
   --critical: #b4443a;
+  --gold: #b7832f;
+  --shadow: 0 1px 2px rgba(15, 27, 45, 0.05), 0 2px 8px rgba(15, 27, 45, 0.04);
 }
 
 @theme inline {
@@ -51,7 +53,8 @@
   --color-warning: var(--warning);
   --color-serious: var(--serious);
   --color-critical: var(--critical);
-  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --color-gold: var(--gold);
+  --font-sans: var(--font-inter), "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
 }
 
 /* Barre latérale bleu marine : mêmes jetons, valeurs inversées */
@@ -91,4 +94,12 @@ table {
   body {
     background: #fff;
   }
+}
+
+/* Panneaux : coins légèrement arrondis et ombre douce */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }

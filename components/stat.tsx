@@ -15,7 +15,7 @@ export function Stat({
   className?: string;
 }) {
   return (
-    <div className={cn("min-w-0 border-l-2 border-border bg-surface px-4 py-3", tone === "proven" && "border-good", className)}>
+    <div className={cn("min-w-0 border-l border-border px-5 py-3.5 first:border-l-0", tone === "proven" && "relative before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-good", className)}>
       <div className="label-caps">{label}</div>
       <div className={cn("mt-1 text-[22px] font-semibold leading-tight tabular", tone === "activity" && "text-muted-foreground")}>
         {value}
@@ -28,7 +28,7 @@ export function Stat({
 /** Bandeau d'indicateurs sur une ligne ; le filet gauche de chaque indicateur sert de séparateur. */
 export function KpiStrip({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-wrap gap-y-2 border border-l-0 border-border bg-surface py-1 [&>*]:min-w-[150px] [&>*]:flex-1", className)}>
+    <div className={cn("panel flex flex-wrap gap-y-2 py-1 [&>*]:min-w-[150px] [&>*]:flex-1", className)}>
       {children}
     </div>
   );

@@ -56,7 +56,7 @@ export function Nav({ showSourcing = false }: { showSourcing?: boolean }) {
                 href={href}
                 className={cn(
                   "flex items-center gap-2.5 whitespace-nowrap rounded-sm px-3 py-1.5 text-[13.5px] text-muted-foreground hover:bg-surface-2 hover:text-foreground",
-                  active && "bg-surface-2 font-medium text-foreground",
+                  active && "relative bg-surface-2 font-medium text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-gold",
                 )}
               >
                 <Icon className="size-4 opacity-80" aria-hidden />

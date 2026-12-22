@@ -202,3 +202,12 @@ describe("cohérence stade / mesure", () => {
     expect(stageMeasurementIssues({ ...i15, stage: "L5" }, ai15)).toHaveLength(2);
   });
 });
+
+describe("mini-courbes", () => {
+  it("garde les n derniers réels et trace dans le cadre", async () => {
+    const { lastActuals, sparkPoints } = await import("@/lib/metrics");
+    expect(lastActuals([{ period: "a", actual: 1, budget: null, bp: null }, { period: "b", actual: null, budget: 2, bp: null }, { period: "c", actual: 3, budget: null, bp: null }], 5)).toEqual([1, 3]);
+    expect(sparkPoints([0, 10], 100, 20)).toBe("2.0,18.0 98.0,2.0");
+    expect(sparkPoints([5], 100, 20)).toBe("");
+  });
+});

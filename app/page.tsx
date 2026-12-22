@@ -88,9 +88,9 @@ export default async function FundPage() {
                   <TableCell className="text-right">{meur(p.distributed)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="relative h-2 flex-1 bg-surface-2">
+                      <div className="relative h-2 flex-1 rounded-full bg-surface-2">
                         <div
-                          className={p.moic < 1 ? "h-2 bg-critical" : "h-2 bg-accent"}
+                          className={p.moic < 1 ? "h-2 rounded-full bg-critical" : "h-2 rounded-full bg-accent"}
                           style={{ width: `${share(p.moic, max) * 100}%` }}
                         />
                         <div className="absolute inset-y-[-3px] w-px bg-foreground/60" style={{ left: `${share(1, max) * 100}%` }} title="1,0x" />

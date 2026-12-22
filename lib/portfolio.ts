@@ -16,6 +16,7 @@ import {
   nextStep,
   proofSplit,
   quarantinedEbitda,
+  lastActuals,
   monthlySeries,
   pilotVsControl,
   provenEbitda,
@@ -48,6 +49,15 @@ export function getFundOverview() {
       irr: p.irr,
       ltmEbitda: valuation.ltm_ebitda,
       multiple: valuation.multiple,
+      valuationMethod: portco.valuation_method,
+      /** Agrégat de valorisation (EBITDA, ou CA pour une valorisation sur le CA) : entrée et dernier LTM. */
+      basisEntry: portco.valuation_method === "ev_revenue" ? deal.ltm_revenue_entry : deal.ltm_ebitda_entry,
+      basisNow: portco.valuation_method === "ev_revenue" ? valuation.ltm_revenue : valuation.ltm_ebitda,
+      /** 24 derniers mois de réel pour la mini-courbe. */
+      trend: lastActuals(
+        monthlySeries(data.financials, portco.id, portco.valuation_method === "ev_revenue" ? "revenue" : "ebitda"),
+        24,
+      ),
       bridgeBalanced: isBridgeBalanced(bridge),
     })),
   };

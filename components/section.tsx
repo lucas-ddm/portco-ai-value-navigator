@@ -23,7 +23,7 @@ export function Section({
   flush?: boolean; // contenu pleine largeur (tableaux)
 }) {
   return (
-    <section className={cn("border border-border bg-surface", className)}>
+    <section className={cn("panel overflow-hidden", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-5 py-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold text-primary">
