@@ -53,7 +53,10 @@ describe("assistant sans clé API", () => {
     expect(answerWithoutLlm("pont de valeur de Bativia").reply).toContain("65,2 M€");
     expect(answerWithoutLlm("la validation de I24 est-elle fiable ?").reply).toContain("Validée après la cession");
     expect(answerWithoutLlm("MOIC du fonds").reply).toContain("2,01x");
-    expect(answerWithoutLlm("décisions non signées").reply).toContain("I08");
+    expect(answerWithoutLlm("décisions non signées").reply).toContain("Détection travaux induits");
     expect(answerWithoutLlm("pilote I21").reply).toContain("favorable");
+    // sans code : par le nom de l'initiative
+    expect(answerWithoutLlm("La validation du pilotage du taux d'occupation des consultants est-elle fiable ?").reply).toContain("Validée après la cession");
+    expect(answerWithoutLlm("Quel est l'effet mesuré de la planification des intervenants contre le groupe témoin ?").reply).toContain("favorable");
   });
 });

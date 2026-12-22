@@ -15,7 +15,7 @@ const TOUR = [
   },
   {
     href: "/initiatives/I05",
-    page: "Fiche initiative (I05)",
+    page: "Fiche initiative (contrôle qualité)",
     what: "One initiative end to end: pilot versus control group, the audit trail, and the validation button that only the company's CFO can use. Switch user in the sidebar to try it.",
   },
   { href: "/participations/BAT", page: "Participation", what: "Value bridge from entry to today (organic growth, add-ons, multiple, deleveraging), with its consistency check." },

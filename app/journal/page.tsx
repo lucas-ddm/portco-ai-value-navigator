@@ -24,7 +24,7 @@ export default async function JournalPage() {
       <KpiStrip className="mb-6">
         <Stat label="Entrées au journal" value={`${j.entries.length}`} />
         <Stat tone="proven" label="Validations d'impact conformes" value={`${j.conforming} / ${j.validations}`} />
-        <Stat label="Anomalies" value={`${j.anomalies.length}`} hint={j.anomalies.map((a) => a.initiative.id).join(", ") || "Aucune"} />
+        <Stat label="Anomalies" value={`${j.anomalies.length}`} hint={j.anomalies.map((a) => a.initiative.name).join(", ") || "Aucune"} />
       </KpiStrip>
 
       {j.anomalies.length ? (
@@ -39,7 +39,7 @@ export default async function JournalPage() {
             {j.anomalies.map((a) => (
               <div key={a.initiative.id} className="flex flex-wrap items-center justify-between gap-2">
                 <Link href={`/initiatives/${a.initiative.id}`} className="font-medium hover:underline">
-                  {a.initiative.id} {a.initiative.name} · {a.portcoName}
+                  {a.initiative.name} · {a.portcoName}
                 </Link>
                 <span className="text-critical">
                   {a.evidence.issues.map((i) => EVIDENCE_LABEL[i]).join(" · ")}
@@ -77,7 +77,7 @@ export default async function JournalPage() {
                       <>
                         <Link href={`/initiatives/${l.entity_id}`} className="inline-flex items-center gap-1 font-medium hover:underline">
                           {isAi ? <Sparkles className="size-3.5 text-primary" aria-label="Initiative IA" /> : null}
-                          {l.entity_id} {initiativeName}
+                          {initiativeName}
                         </Link>
                         <div className="text-xs text-muted-foreground">
                           <Link href={`/participations/${portcoId}`} className="hover:underline">

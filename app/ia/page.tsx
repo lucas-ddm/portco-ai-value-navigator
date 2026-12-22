@@ -180,7 +180,6 @@ function InitiativeLink({ id, name }: { id: string; name: string }) {
   return (
     <Link href={`/initiatives/${id}`} className="font-medium text-accent hover:underline">
       {name}
-      <span className="ml-1.5 text-xs font-normal text-subtle">{id}</span>
     </Link>
   );
 }

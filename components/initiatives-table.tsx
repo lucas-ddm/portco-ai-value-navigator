@@ -39,7 +39,7 @@ export function InitiativesTable({ rows, showPortco = true }: { rows: Initiative
                   {i.name}
                 </Link>
                 <div className="text-xs text-subtle">
-                  {i.id} · {CATEGORY_LABEL[i.category] ?? i.category}
+                  {CATEGORY_LABEL[i.category] ?? i.category}
                   {i.is_ai ? " · IA" : ""}
                 </div>
               </TableCell>

@@ -48,7 +48,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
   return (
     <>
       <PageHeader en="Initiative: what it should deliver, how its effect is measured against a control group, and the audit trail of its validation."
-        kicker={`${i.is_ai ? "Initiative IA" : "Initiative"} · ${i.id}`}
+        kicker={`${i.is_ai ? "Initiative IA" : "Initiative"} · ${portco.name}`}
         title={i.name}
         message={
           <>

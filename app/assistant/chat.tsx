@@ -17,8 +17,8 @@ const SUGGESTIONS = [
   "Explique le pont de valeur de Bativia Services.",
   "Le copilote de Nordis crée-t-il de la valeur ?",
   "Quelles initiatives IA sont bloquées par une décision non signée ?",
-  "La validation de I24 est-elle fiable ?",
-  "Pilote contre témoin pour I21 ?",
+  "La validation du pilotage du taux d'occupation des consultants est-elle fiable ?",
+  "Quel est l'effet mesuré de la planification des intervenants contre le groupe témoin ?",
 ];
 
 export function Chat() {

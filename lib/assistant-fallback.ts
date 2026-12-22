@@ -28,12 +28,27 @@ function findPortco(q: string): string | null {
   return null;
 }
 
+/** Initiative citée : par son code (« I24 ») ou par au moins deux mots de son nom. */
+function findInitiative(q: string): string | null {
+  const byCode = q.match(/\bi\s?(\d{1,2})\b/)?.[1];
+  if (byCode) return byCode;
+  const words = new Set(q.split(/[^a-z0-9]+/).filter((w) => w.length >= 5));
+  let best: { id: string; hits: number } | null = null;
+  for (const i of loadDataset().initiatives) {
+    const hits = norm(i.name)
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 5 && words.has(w)).length;
+    if (hits >= 2 && (!best || hits > best.hits)) best = { id: i.id, hits };
+  }
+  return best ? best.id.slice(1) : null;
+}
+
 const bullet = (lines: string[]) => lines.map((l) => `• ${l}`).join("\n");
 
 export function answerWithoutLlm(question: string): FallbackAnswer {
   const q = norm(question);
   const trace: FallbackAnswer["trace"] = [];
-  const initiativeId = q.match(/\bi\s?(\d{1,2})\b/)?.[1];
+  const initiativeId = findInitiative(q);
   const portcoId = findPortco(q);
 
   // Piste d'audit d'une initiative
@@ -48,7 +63,7 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
           ? "validation par le DAF conforme"
           : `anomalie : ${r.controle_validation_L5.anomalies.join(", ")}`;
     return {
-      reply: `${id} · ${r.initiative} (${r.participation}, DAF ${r.daf})\nContrôle : ${ctrl}.\n\nJournal :\n${bullet(
+      reply: `${r.initiative} (${r.participation}, DAF ${r.daf})\nContrôle : ${ctrl}.\n\nJournal :\n${bullet(
         r.journal.map((l: any) => `${l.date.slice(0, 10)} · ${l.action} · ${l.auteur} · ${l.detail}`),
       )}`,
       trace,
@@ -88,7 +103,7 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
     return {
       reply: rows.length
         ? `${rows.length} initiative(s) sans décision managériale signée :\n${bullet(
-            rows.map((r) => `${r.id} ${r.nom} (${r.participation}) · ${r.stade} · prévision ${r.ebitda_prevision_non_prouve.affichage}`),
+            rows.map((r) => `${r.nom} (${r.participation}) · ${r.stade} · prévision ${r.ebitda_prevision_non_prouve.affichage}`),
           )}\n\nSans décision qui convertit le gain, aucun EBITDA ne peut être prouvé.`
         : "Toutes les décisions managériales sont signées.",
       trace,
@@ -118,7 +133,7 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
     const f = r.part_du_fonds;
     return {
       reply: `${r.participation} · investi ${f.investi.affichage}, valeur ${f.valeur.affichage}, distribué ${f.distribue.affichage} · MOIC ${f.moic_brut}, TRI ${f.tri_brut}.\nEBITDA cumulé de l'année : réel ${r.ebitda_cumul_annee.reel.affichage} vs budget ${r.ebitda_cumul_annee.budget.affichage} (${r.ebitda_cumul_annee.ecart_vs_budget_pct}).\n\nInitiatives :\n${bullet(
-        rows.map((x) => `${x.id} ${x.nom} · ${x.stade} · prouvé ${x.ebitda_prouve_L5.affichage}`),
+        rows.map((x) => `${x.nom} · ${x.stade} · prouvé ${x.ebitda_prouve_L5.affichage}`),
       )}`,
       trace,
     };
@@ -153,13 +168,13 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
 
   return {
     reply:
-      "Mode sans clé API : je reconnais les questions sur le fonds (MOIC, TRI), une participation (« pont de valeur de Bativia »), l'IA (« EBITDA IA prouvé »), une initiative (« I02 », « audit I24 », « pilote I21 ») et les décisions non signées.",
+      "Mode sans clé API : je reconnais les questions sur le fonds (MOIC, TRI), une participation (« pont de valeur de Bativia »), l'IA (« EBITDA IA prouvé »), une initiative citée par son nom (« la validation du pilotage du taux d'occupation est-elle fiable ? », « effet de la planification des intervenants contre le témoin ») et les décisions non signées.",
     trace,
   };
 }
 
 function describeInitiative(r: any): string {
-  return `${r.id} · ${r.nom} (${r.participation})\n${bullet([
+  return `${r.nom} (${r.participation})\n${bullet([
     `${r.stade} · ${r.statut}${r.ia ? " · IA" : ""}`,
     `EBITDA cible ${r.ebitda_cible.affichage} · prévision ${r.ebitda_prevision_non_prouve.affichage} · prouvé ${r.ebitda_prouve_L5.affichage}`,
     `Décision : ${r.decision_manageriale} (${r.decision_signee ? "signée" : "non signée"})`,

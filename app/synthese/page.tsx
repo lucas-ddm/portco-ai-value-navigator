@@ -111,7 +111,7 @@ export default async function SynthesePage() {
                 aiProven.map((r) => (
                   <div key={r.initiative.id} className="flex justify-between gap-2">
                     <span>
-                      {r.initiative.id} {r.initiative.name} · {r.portcoName} · validé par {r.initiative.validated_by}
+                      {r.initiative.name} · {r.portcoName} · validé par {r.initiative.validated_by}
                     </span>
                     <span className="tabular shrink-0 font-medium text-good-text">{meur(r.proven)}</span>
                   </div>
@@ -131,12 +131,12 @@ export default async function SynthesePage() {
             <CardContent className="space-y-1 text-sm">
               {unsigned.map((r) => (
                 <div key={r.initiative.id}>
-                  {r.initiative.id} {r.initiative.name} ({r.portcoName}) · {STAGE_LABEL[r.initiative.stage]} · décision non signée
+                  {r.initiative.name} ({r.portcoName}) · {STAGE_LABEL[r.initiative.stage]} · décision non signée
                 </div>
               ))}
               {journal.anomalies.map((a) => (
                 <div key={a.initiative.id} className="text-critical">
-                  {a.initiative.id} {a.initiative.name} · {a.evidence.issues.map((i) => EVIDENCE_LABEL[i]).join(", ")} ·{" "}
+                  {a.initiative.name} · {a.evidence.issues.map((i) => EVIDENCE_LABEL[i]).join(", ")} ·{" "}
                   {meur(a.quarantined)} écartés de l&apos;EBITDA prouvé
                 </div>
               ))}
@@ -162,7 +162,7 @@ export default async function SynthesePage() {
                 {proven.map((r) => (
                   <TableRow key={r.initiative.id}>
                     <TableCell className="whitespace-normal">
-                      {r.initiative.id} {r.initiative.name}
+                      {r.initiative.name}
                     </TableCell>
                     <TableCell>{r.portcoName}</TableCell>
                     <TableCell>
