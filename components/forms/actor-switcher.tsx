@@ -9,7 +9,7 @@ export function ActorSwitcher({ actors, current }: { actors: Actor[]; current: s
   return (
     <label className="flex flex-col gap-1 px-3 text-xs text-muted-foreground">
       <span className="flex items-center gap-1">
-        <UserRound className="size-3.5" aria-hidden /> Vous agissez en tant que
+        <UserRound className="size-3.5" aria-hidden /> Rôle de démonstration
       </span>
       <select
         className="h-8 w-full rounded-md border border-border bg-surface px-2 text-xs text-foreground"

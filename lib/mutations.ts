@@ -2,7 +2,7 @@
 // inscrite au journal d'audit dans la même transaction. Les règles (qui peut
 // faire quoi, à quelles conditions) sont des fonctions pures de lib/metrics.ts.
 import { OPERATIONS_ACTOR } from "./actors";
-import { STAGE_LABEL } from "./format";
+import { MEASUREMENT_LABEL, STAGE_LABEL, STATUS_LABEL } from "./format";
 import { loadDataset, withWorkDb } from "./db";
 import { exitDateOf, revokeL5Check, stageTransitionCheck, validateL5Check } from "./metrics";
 import { parseReportingCsv, previewReporting, type ReportingPreview } from "./reporting";
@@ -94,14 +94,15 @@ export function updateTracking(actor: string, initiativeId: string, u: KpiUpdate
   const diff = (label: string, before: unknown, after: unknown) => {
     if (before !== after) changes.push(`${label} ${before ?? "–"} → ${after ?? "–"}`);
   };
-  diff("baseline", i.kpi_baseline, u.kpiBaseline);
-  diff("KPI actuel", i.kpi_current, u.kpiCurrent);
-  diff("KPI cible", i.kpi_target, u.kpiTarget);
-  diff("EBITDA cible (k€)", i.ebitda_target_keur, u.ebitdaTarget);
-  diff("prévision (k€)", i.ebitda_forecast_keur, u.ebitdaForecast);
-  diff("statut", i.status, u.status);
+  diff("indicateur de départ", i.kpi_baseline, u.kpiBaseline);
+  diff("indicateur actuel", i.kpi_current, u.kpiCurrent);
+  diff("indicateur objectif", i.kpi_target, u.kpiTarget);
+  diff("objectif d'EBITDA (k€)", i.ebitda_target_keur, u.ebitdaTarget);
+  diff("prévision d'EBITDA (k€)", i.ebitda_forecast_keur, u.ebitdaForecast);
+  if (i.status !== u.status) changes.push(`statut ${STATUS_LABEL[i.status]} → ${STATUS_LABEL[u.status]}`);
   const measurementChanged = Boolean(c.ai && u.measurementStatus && u.measurementStatus !== c.ai.measurement_status);
-  if (measurementChanged) changes.push(`mesure ${c.ai!.measurement_status} → ${u.measurementStatus}`);
+  if (measurementChanged)
+    changes.push(`mesure « ${MEASUREMENT_LABEL[c.ai!.measurement_status]} » → « ${MEASUREMENT_LABEL[u.measurementStatus!]} »`);
   if (!changes.length) return { ok: true, message: "Aucun changement." };
   withWorkDb((db) => {
     db.prepare(

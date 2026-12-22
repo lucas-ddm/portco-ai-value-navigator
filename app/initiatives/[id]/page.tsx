@@ -20,7 +20,9 @@ import {
   dateTime,
   hours,
   int,
-  kpiValue,
+  kpiDelta,
+  kpiDisplay,
+  kpiIsShare,
   meur,
   pct,
 } from "@/lib/format";
@@ -41,6 +43,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
   if (!d) notFound();
   const { initiative: i, portco, ai, evidence, pilot: p } = d;
   const stageIndex = STAGES.indexOf(i.stage);
+  const share = kpiIsShare(i.kpi_name, [i.kpi_baseline, i.kpi_current, i.kpi_target]);
   const actor = await getCurrentActor();
   const nextStage = stageIndex < 4 ? STAGES[stageIndex + 1] : null;
   const prevStage = stageIndex > 0 && stageIndex < 5 ? STAGES[stageIndex - 1] : null;
@@ -123,7 +126,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
               <Field label="Mécanisme" value={MECHANISM_LABEL[i.conversion_mechanism] ?? i.conversion_mechanism} />
               <Field
                 label={`Indicateur suivi : ${i.kpi_name}`}
-                value={`${kpiValue(i.kpi_baseline)} → ${kpiValue(i.kpi_current)} (cible ${kpiValue(i.kpi_target)})`}
+                value={`${kpiDisplay(i.kpi_baseline, share)} → ${kpiDisplay(i.kpi_current, share)} (objectif ${kpiDisplay(i.kpi_target, share)})`}
               />
               <Field label="Avancement vers la cible" value={d.progress === null ? "–" : pct(d.progress, 0)} />
               <div className="col-span-2">
@@ -148,9 +151,9 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
-                <Field label="Build" value={meur(ai.build_cost_keur)} />
-                <Field label="Run (hors tokens)" value={`${meur(ai.run_cost_keur_yr)} / an`} />
-                <Field label="Tokens" value={`${meur(ai.token_cost_keur_yr)} / an`} />
+                <Field label="Coût de mise en place" value={meur(ai.build_cost_keur)} />
+                <Field label="Coût d'exploitation" value={`${meur(ai.run_cost_keur_yr)} / an`} />
+                <Field label="Usage du modèle d'IA" value={`${meur(ai.token_cost_keur_yr)} / an`} />
                 <Field label="Adoption" value={`${int(ai.users_active)} / ${int(ai.users_target)} (${pct(d.adoption, 0)})`} />
                 <Field label="Mesure" value={MEASUREMENT_LABEL[ai.measurement_status]} />
                 <Field label="Heures déclarées (activité)" value={hours(ai.hours_saved_yr)} />
@@ -222,13 +225,13 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
                   <p className="mb-2 text-xs text-muted-foreground">
                     Effet net de l&apos;outil sur « {i.kpi_name} » (évolution du pilote moins celle du témoin) :{" "}
                     <span className={p.favourable ? "font-medium text-good-text" : "font-medium text-critical"}>
-                      {kpiValue(p.diffInDiff)} {p.favourable ? "(favorable)" : "(défavorable)"}
+                      {kpiDelta(p.diffInDiff ?? 0, share)} par rapport au témoin, {p.favourable ? "dans le sens recherché" : "dans le mauvais sens"}
                     </span>
                   </p>
-                  <PilotChart series={p.series} kpiName={i.kpi_name} />
+                  <PilotChart series={p.series} kpiName={i.kpi_name} percent={share} />
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">Pas de série pilote / témoin : l&apos;impact ne peut pas être isolé.</p>
+                <p className="text-sm text-muted-foreground">Pas de comparaison avec un groupe témoin : l&apos;effet de l&apos;outil ne peut pas être isolé.</p>
               )}
             </CardContent>
           </Card>
@@ -238,7 +241,7 @@ export default async function InitiativePage({ params }: PageProps<"/initiatives
         <CardHeader>
           <CardTitle>Faire avancer l&apos;initiative</CardTitle>
           <CardDescription>
-            Vous agissez en tant que <strong>{actor.name}</strong>. Chaque action est inscrite au journal d&apos;audit.
+            Rôle de démonstration : <strong>{actor.name}</strong> (modifiable dans le menu). Chaque action est inscrite au journal d&apos;audit.
           </CardDescription>
         </CardHeader>
         <CardContent>

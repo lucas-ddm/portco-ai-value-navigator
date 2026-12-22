@@ -41,7 +41,7 @@ export default async function AiPage() {
         <Stat
           label="Dépense IA récurrente"
           value={`${meur(t.recurringCost)} / an`}
-          hint={`Couverte ${multiple(t.provenToRecurringCost)} par l'EBITDA prouvé`}
+          hint={`L'EBITDA prouvé la couvre ${multiple(t.provenToRecurringCost).replace("x", " fois")}`}
         />
         <Stat tone="activity" label="Heures déclarées" value={hours(t.hoursWithoutPnl)} hint="Activité, sans impact P&L" />
       </KpiStrip>

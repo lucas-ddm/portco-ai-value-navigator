@@ -97,7 +97,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
 export const ALERT_LABEL: Record<string, string> = {
   no_baseline: "Point de départ non mesuré",
   decision_unsigned: "Décision non signée",
-  hours_without_pnl: "Heures sans conversion P&L",
+  hours_without_pnl: "Heures non converties en EBITDA",
   low_adoption: "Adoption < 50 %",
   off_track: "À risque / en retard",
 };
@@ -129,4 +129,21 @@ export function dateTime(iso: string): string {
 export function meurEn(keur: number | null | undefined): string {
   if (keur === null || keur === undefined || Number.isNaN(keur)) return "–";
   return `${(keur / 1000).toFixed(1)} M€`;
+}
+
+/** Un indicateur exprimé en part (0-1) s'affiche en %, sinon en nombre. */
+export function kpiIsShare(kpiName: string, values: (number | null)[]): boolean {
+  const known = values.filter((v): v is number => v !== null);
+  return known.length > 0 && !kpiName.includes("€") && known.every((v) => v >= 0 && v <= 1);
+}
+
+export function kpiDisplay(v: number | null | undefined, share: boolean): string {
+  if (v === null || v === undefined) return "–";
+  return share ? `${nf1.format(v * 100)} %` : kpiValue(v);
+}
+
+/** Écart d'indicateur : en points pour une part, sinon en unités de l'indicateur. */
+export function kpiDelta(v: number, share: boolean): string {
+  const sign = v > 0 ? "+" : "";
+  return share ? `${sign}${nf1.format(v * 100)} point${Math.abs(v * 100) >= 2 ? "s" : ""}` : `${sign}${kpiValue(v)}`;
 }

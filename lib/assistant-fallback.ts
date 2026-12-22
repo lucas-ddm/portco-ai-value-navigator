@@ -168,7 +168,7 @@ export function answerWithoutLlm(question: string): FallbackAnswer {
 
   return {
     reply:
-      "Mode sans clé API : je reconnais les questions sur le fonds (MOIC, TRI), une participation (« pont de valeur de Bativia »), l'IA (« EBITDA IA prouvé »), une initiative citée par son nom (« la validation du pilotage du taux d'occupation est-elle fiable ? », « effet de la planification des intervenants contre le témoin ») et les décisions non signées.",
+      "Démo sans modèle de langage : je reconnais les questions sur le fonds (MOIC, TRI), une participation (« pont de valeur de Bativia »), l'IA (« EBITDA IA prouvé »), une initiative citée par son nom (« la validation du pilotage du taux d'occupation est-elle fiable ? », « effet de la planification des intervenants contre le témoin ») et les décisions non signées.",
     trace,
   };
 }

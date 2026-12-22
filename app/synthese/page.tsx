@@ -37,7 +37,7 @@ export default async function SynthesePage() {
               href={`/api/export/${k}`}
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium hover:bg-surface-2"
             >
-              <Download className="size-3.5" aria-hidden /> {label} (CSV)
+              <Download className="size-3.5" aria-hidden /> {label} (Excel)
             </a>
           ))}
         </div>

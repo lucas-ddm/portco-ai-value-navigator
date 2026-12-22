@@ -73,5 +73,5 @@ test("exports et assistant sans clé", async ({ page, request }) => {
   expect(csv.split("\r\n")[0]).toContain("Prouvé, validé DAF (M€)");
   await page.goto("/assistant");
   await page.getByText("Combien d'EBITDA IA est réellement prouvé").click();
-  await expect(page.getByText("Réponse automatique (mode sans clé API)")).toBeVisible();
+  await expect(page.getByText("Réponse automatique (démo sans modèle de langage)")).toBeVisible();
 });

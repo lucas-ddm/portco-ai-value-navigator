@@ -127,8 +127,11 @@ export function FinancialChart({ series, metricLabel }: { series: MonthlyPoint[]
 
 // ------------------------------------------------------ Pilote vs témoin
 
-export function PilotChart({ series, kpiName }: { series: PilotPoint[]; kpiName: string }) {
-  const fmt = (v: unknown) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 }).format(Number(v));
+export function PilotChart({ series, kpiName, percent }: { series: PilotPoint[]; kpiName: string; percent?: boolean }) {
+  const fmt = (v: unknown) =>
+    percent
+      ? `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Number(v) * 100)} %`
+      : new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 }).format(Number(v));
   return (
     <ResponsiveContainer width="100%" height={200}>
       <LineChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

@@ -18,8 +18,8 @@ Initiatives IA
  I03 Transalp Logis Automatisation facturation et relances     L4 pilot_running cible  80.0 | validé     0 | run+tokens 18.0 k€/an | adoption 7/8
  I05 Céramiques Lum Contrôle qualité par vision avant décor    L4 measured      cible 1030.0 | validé     0 | run+tokens 60.0 k€/an | adoption 22/25
  I08 Bativia Servic Détection travaux induits et devis 24 h    L3 pilot_running cible 2150.0 | validé     0 | run+tokens 48.0 k€/an | adoption 95/400
- I09 Bativia Servic Contrôle IA des factures fournisseurs (CGV L5 measured      cible 500.0 | validé 420.0 | run+tokens 12.0 k€/an | adoption 6/6
- I12 Shiftly        Module de planification prédictive (upsell L4 pilot_running cible 1800.0 | validé     0 | run+tokens 200.0 k€/an | adoption 410/600
+ I09 Bativia Servic Contrôle IA des factures fournisseurs      L5 measured      cible 500.0 | validé 420.0 | run+tokens 12.0 k€/an | adoption 6/6
+ I12 Shiftly        Module de planification prédictive (option L4 pilot_running cible 1800.0 | validé     0 | run+tokens 200.0 k€/an | adoption 410/600
  I14 Nordis Pharma  Prévision de la demande et réassort        L2 baseline      cible 300.0 | validé     0 | run+tokens 25.0 k€/an | adoption 4/12
  I15 Nordis Pharma  Copilote de rédaction commerciale          L1 no_baseline   cible   0.0 | validé     0 | run+tokens 72.0 k€/an | adoption 74/90
  I17 Oxalis Formati Assistant d'admissions 24/7                L1 no_baseline   cible   0.0 | validé     0 | run+tokens 25.0 k€/an | adoption 0/20

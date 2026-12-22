@@ -83,7 +83,7 @@ export function Chat() {
             >
               {t.content}
               {t.offline ? (
-                <div className="mt-2 text-[11px] text-muted-foreground">Réponse automatique (mode sans clé API)</div>
+                <div className="mt-2 text-[11px] text-muted-foreground">Réponse automatique (démo sans modèle de langage)</div>
               ) : null}
               {t.trace?.length ? (
                 <div className="mt-2 flex flex-wrap gap-1 border-t border-border pt-2 text-[11px] text-muted-foreground">

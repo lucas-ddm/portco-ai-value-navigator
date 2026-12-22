@@ -120,7 +120,7 @@ export function InitiativeActions(p: InitiativeActionsProps) {
             <Feedback state={trackState} />
           </div>
         </ActionForm>
-        <p className="text-[11px] text-subtle">Montants saisis en k€ (unité de stockage), affichés en M€.</p>
+        <p className="text-[11px] text-subtle">Montants saisis en milliers d&apos;euros (k€).</p>
       </section>
 
       {/* Décision */}
